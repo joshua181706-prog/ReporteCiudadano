@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Reportes - Panel Administrativo{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-md-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark fw-bold">ADMINISTRACIÓN</span>
+                <h2 class="section-title mb-0">Gestión General de Reportes</h2>
+            </div>
+            <div class="section-accent-bar mb-0 mt-1"></div>
+            <p class="text-muted small mb-0">Consulta, filtra y atiende todas las solicitudes ciudadanas registradas en el sistema.</p>
+        </div>
+        <div class="mt-3 mt-md-0 d-flex gap-2">
+            <a href="{{ url_for('admin.exportar_csv', categoria_id=filtro_categoria, estado=filtro_estado, fecha_inicio=filtro_fecha_inicio, fecha_fin=filtro_fecha_fin, busqueda=filtro_busqueda) }}" class="btn btn-success btn-sm fw-bold">
+                <i class="bi bi-file-earmark-excel me-1"></i> Exportar a Excel / CSV
+            </a>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Ir al Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- PANEL DE FILTROS AVANZADOS -->
+    <div class="card card-custom p-4 mb-4 shadow-sm">
+        <form method="GET" action="{{ url_for('admin.reportes') }}" class="row g-3">
+            <!-- Búsqueda por texto -->
+            <div class="col-md-3">
+                <label for="busqueda" class="form-label small fw-bold text-secondary">
+                    <i class="bi bi-search me-1 text-primary"></i> Búsqueda libre
+                </label>
+                <input type="text" class="form-control form-control-sm" id="busqueda" name="busqueda" 
+                       placeholder="Folio, título, dirección..." value="{{ filtro_busqueda or '' }}">
+            </div>
+
+            <!-- Categoría -->
+            <div class="col-md-2">
+                <label for="categoria_id" class="form-label small fw-bold text-secondary">
+                    <i class="bi bi-tag me-1 text-primary"></i> Categoría
+                </label>
+                <select name="categoria_id" id="categoria_id" class="form-select form-select-sm">
+                    <option value="">-- Todas las categorías --</option>
+                    {% for cat in categorias %}
+                        <option value="{{ cat.id }}" {% if filtro_categoria == cat.id %}selected{% endif %}>
+                            {{ cat.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Estado -->
+            <div class="col-md-2">
+                <label for="estado" class="form-label small fw-bold text-secondary">
+                    <i class="bi bi-flag me-1 text-primary"></i> Estado
+                </label>
+                <select name="estado" id="estado" class="form-select form-select-sm">
+                    <option value="">-- Todos --</option>
+                    <option value="Pendiente" {% if filtro_estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="En proceso" {% if filtro_estado == 'En proceso' %}selected{% endif %}>En proceso</option>
+                    <option value="Resuelto" {% if filtro_estado == 'Resuelto' %}selected{% endif %}>Resuelto</option>
+                </select>
+            </div>
+
+            <!-- Rango Fechas -->
+            <div class="col-md-2">
+                <label for="fecha_inicio" class="form-label small fw-bold text-secondary">Desde</label>
+                <input type="date" class="form-control form-control-sm" id="fecha_inicio" name="fecha_inicio" value="{{ filtro_fecha_inicio or '' }}">
+            </div>
+            <div class="col-md-2">
+                <label for="fecha_fin" class="form-label small fw-bold text-secondary">Hasta</label>
+                <input type="date" class="form-control form-control-sm" id="fecha_fin" name="fecha_fin" value="{{ filtro_fecha_fin or '' }}">
+            </div>
+
+            <!-- Ordenar por votos -->
+            <div class="col-md-1 d-flex align-items-end">
+                <div class="form-check mb-1">
+                    <input class="form-check-input" type="checkbox" name="orden_votos" value="1" id="orden_votos" {% if orden_votos %}checked{% endif %}>
+                    <label class="form-check-label small fw-bold text-secondary" for="orden_votos" title="Priorizar los reportes con más validaciones ciudadanas">
+                        +Votos
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-12 text-end d-flex justify-content-end gap-2 pt-2 border-top">
+                <a href="{{ url_for('admin.reportes') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i> Limpiar filtros
+                </a>
+                <button type="submit" class="btn btn-sm btn-navy px-4">
+                    <i class="bi bi-funnel-fill me-1"></i> Aplicar Filtros
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLA DE REPORTES -->
+    <div class="card card-custom shadow-sm mb-4">
+        <div class="card-header bg-navy text-white d-flex justify-content-between align-items-center py-3 px-4" style="background-color: var(--primary-navy);">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-list-stars me-2 text-warning fs-5"></i>
+                <h6 class="mb-0 fw-bold text-white">Listado de Reportes ({{ reportes|length }} encontrados)</h6>
+            </div>
+            <a href="{{ url_for('admin.exportar_csv', categoria_id=filtro_categoria, estado=filtro_estado, fecha_inicio=filtro_fecha_inicio, fecha_fin=filtro_fecha_fin, busqueda=filtro_busqueda) }}" class="btn btn-sm btn-outline-light py-1 px-2.5">
+                <i class="bi bi-download me-1"></i> Descargar CSV
+            </a>
+        </div>
+
+        {% if reportes %}
+            <div class="table-responsive">
+                <table class="table table-hover table-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Folio</th>
+                            <th>Título y Dirección</th>
+                            <th>Categoría</th>
+                            <th class="text-center">Apoyos</th>
+                            <th>Ciudadano</th>
+                            <th>Fecha</th>
+                            <th class="text-center">Evidencia</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in reportes %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-navy">
+                                    <span class="badge bg-light text-dark border">#{{ rep.folio }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-navy">{{ rep.titulo }}</div>
+                                    <small class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ rep.direccion }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light-blue text-primary border border-info border-opacity-25">
+                                        <i class="bi {{ rep.categoria_icono }} me-1"></i> {{ rep.categoria_nombre }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning bg-opacity-25 text-dark border border-warning" title="Apoyos ciudadanos">
+                                        <i class="bi bi-people-fill"></i> +{{ rep.votos_count }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="small fw-semibold">{{ rep.usuario_nombre }}</div>
+                                    <small class="text-muted">{{ rep.usuario_email }}</small>
+                                </td>
+                                <td class="text-muted small">
+                                    {{ rep.fecha_creacion[:10] }}
+                                </td>
+                                <td class="text-center">
+                                    {% if rep.foto_resolucion %}
+                                        <span class="badge bg-success" title="Cuenta con foto de antes y después"><i class="bi bi-check2-all"></i> Resuelto</span>
+                                    {% elif rep.foto %}
+                                        <span class="badge bg-secondary" title="Cuenta con foto inicial"><i class="bi bi-camera"></i> Inicial</span>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if rep.estado == 'Resuelto' %}
+                                        <span class="badge badge-status badge-resuelto"><i class="bi bi-check2"></i> Resuelto</span>
+                                    {% elif rep.estado == 'En proceso' %}
+                                        <span class="badge badge-status badge-en-proceso"><i class="bi bi-tools"></i> En proceso</span>
+                                    {% else %}
+                                        <span class="badge badge-status badge-pendiente"><i class="bi bi-clock"></i> Pendiente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('admin.detalle_reporte', id=rep.id) }}" class="btn btn-navy" title="Revisar y gestionar">
+                                            <i class="bi bi-pencil-square me-1"></i> Atender
+                                        </a>
+                                        <a href="{{ url_for('admin.ficha_imprimible', id=rep.id) }}" target="_blank" class="btn btn-outline-secondary" title="Ficha técnica oficial imprimible">
+                                            <i class="bi bi-printer"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('admin.eliminar_reporte', id=rep.id) }}" class="d-inline" onsubmit="return confirm('¿Seguro que deseas eliminar el reporte #{{ rep.folio }}? Esta acción no se puede deshacer.');">
+                                            <button type="submit" class="btn btn-outline-danger" title="Eliminar reporte">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-5 text-center text-muted">
+                <i class="bi bi-search fs-1 opacity-50 mb-2"></i>
+                <h5>No se encontraron reportes con los criterios indicados</h5>
+                <p class="small">Prueba cambiando o limpiando los filtros de búsqueda.</p>
+                <a href="{{ url_for('admin.reportes') }}" class="btn btn-sm btn-navy">Restablecer filtros</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

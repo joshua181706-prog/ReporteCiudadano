@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Reportes - Reporte Ciudadano{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado -->
+    <div class="d-md-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="section-title mb-1">Mis Reportes Comunitarios</h2>
+            <div class="section-accent-bar mb-0"></div>
+            <p class="text-muted small mb-0">Historial de incidencias registradas y estado de atención técnica.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{{ url_for('citizen.nuevo_reporte') }}" class="btn btn-yellow fw-bold">
+                <i class="bi bi-plus-circle me-1"></i> Crear nuevo reporte
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros de Estado en pestañas / botones -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ url_for('citizen.mis_reportes') }}" 
+           class="btn btn-sm {% if not selected_estado %}btn-navy{% else %}btn-outline-secondary{% endif %}">
+            Todos ({{ reportes|length if not selected_estado else 'Ver todos' }})
+        </a>
+        <a href="{{ url_for('citizen.mis_reportes', estado='Pendiente') }}" 
+           class="btn btn-sm {% if selected_estado == 'Pendiente' %}btn-warning text-dark fw-bold{% else %}btn-outline-warning text-dark{% endif %}">
+            <i class="bi bi-clock me-1"></i> Pendientes
+        </a>
+        <a href="{{ url_for('citizen.mis_reportes', estado='En proceso') }}" 
+           class="btn btn-sm {% if selected_estado == 'En proceso' %}btn-primary fw-bold{% else %}btn-outline-primary{% endif %}">
+            <i class="bi bi-hourglass-split me-1"></i> En proceso
+        </a>
+        <a href="{{ url_for('citizen.mis_reportes', estado='Resuelto') }}" 
+           class="btn btn-sm {% if selected_estado == 'Resuelto' %}btn-success fw-bold{% else %}btn-outline-success{% endif %}">
+            <i class="bi bi-check2-circle me-1"></i> Resueltos
+        </a>
+    </div>
+
+    {% if reportes %}
+        <!-- VISTA TABLA EN PANTALLAS MEDIANAS Y GRANDES -->
+        <div class="card card-custom d-none d-md-block shadow-sm overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table table-hover table-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ps-4">No. de Reporte</th>
+                            <th scope="col">Título</th>
+                            <th scope="col">Categoría</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col" class="text-center">Estado</th>
+                            <th scope="col" class="text-end pe-4">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in reportes %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-navy">
+                                    <span class="badge bg-light text-dark border">#{{ rep.folio }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-navy">{{ rep.titulo }}</div>
+                                    <small class="text-muted text-truncate d-block" style="max-width: 320px;">{{ rep.direccion }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light-blue text-primary border border-info border-opacity-25 px-2 py-1">
+                                        <i class="bi {{ rep.categoria_icono }} me-1"></i> {{ rep.categoria_nombre }}
+                                    </span>
+                                </td>
+                                <td class="text-muted small">
+                                    {{ rep.fecha_creacion[:10] }}
+                                </td>
+                                <td class="text-center">
+                                    {% if rep.estado == 'Resuelto' %}
+                                        <span class="badge badge-status badge-resuelto"><i class="bi bi-check2-circle"></i> Resuelto</span>
+                                    {% elif rep.estado == 'En proceso' %}
+                                        <span class="badge badge-status badge-en-proceso"><i class="bi bi-tools"></i> En proceso</span>
+                                    {% else %}
+                                        <span class="badge badge-status badge-pendiente"><i class="bi bi-clock-history"></i> Pendiente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ url_for('citizen.detalle_reporte', id=rep.id) }}" class="btn btn-sm btn-navy">
+                                        <i class="bi bi-eye me-1"></i> Ver detalles
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- VISTA EN TARJETAS PARA CELULARES (RESPONSIVE) -->
+        <div class="d-md-none d-flex flex-column gap-3 mb-4">
+            {% for rep in reportes %}
+                <div class="card card-custom p-3 shadow-sm border">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-light text-dark border fw-bold">#{{ rep.folio }}</span>
+                        {% if rep.estado == 'Resuelto' %}
+                            <span class="badge badge-status badge-resuelto py-1"><i class="bi bi-check2-circle"></i> Resuelto</span>
+                        {% elif rep.estado == 'En proceso' %}
+                            <span class="badge badge-status badge-en-proceso py-1"><i class="bi bi-tools"></i> En proceso</span>
+                        {% else %}
+                            <span class="badge badge-status badge-pendiente py-1"><i class="bi bi-clock-history"></i> Pendiente</span>
+                        {% endif %}
+                    </div>
+                    <h6 class="fw-bold text-navy mb-1">{{ rep.titulo }}</h6>
+                    <div class="small text-muted mb-2">
+                        <i class="bi {{ rep.categoria_icono }} text-primary me-1"></i> {{ rep.categoria_nombre }}
+                    </div>
+                    <div class="small text-muted mb-3">
+                        <i class="bi bi-geo-alt text-danger me-1"></i> {{ rep.direccion }}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-muted">{{ rep.fecha_creacion[:10] }}</span>
+                        <a href="{{ url_for('citizen.detalle_reporte', id=rep.id) }}" class="btn btn-sm btn-navy px-3">
+                            <i class="bi bi-eye me-1"></i> Ver detalles
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <!-- ESTADO VACÍO -->
+        <div class="card card-custom p-5 text-center shadow-sm">
+            <div class="mx-auto rounded-circle bg-light d-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
+                <i class="bi bi-inbox fs-2 text-secondary"></i>
+            </div>
+            <h5 class="fw-bold text-navy mb-2">No tienes reportes en esta sección</h5>
+            <p class="text-muted small mb-4">¿Hay algún desperfecto en tu colonia? Puedes registrarlo fácilmente.</p>
+            <div>
+                <a href="{{ url_for('citizen.nuevo_reporte') }}" class="btn btn-yellow fw-bold px-4">
+                    <i class="bi bi-plus-circle me-1"></i> Crear mi primer reporte
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

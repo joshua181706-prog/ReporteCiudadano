@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Administración de Categorías - Panel Administrativo{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-md-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark fw-bold">ADMINISTRACIÓN</span>
+                <h2 class="section-title mb-0">Gestión de Categorías</h2>
+            </div>
+            <div class="section-accent-bar mb-0 mt-1"></div>
+            <p class="text-muted small mb-0">Crea, edita y activa o desactiva las tipologías de problemas comunitarios.</p>
+        </div>
+        <div class="mt-3 mt-md-0 d-flex gap-2">
+            <button type="button" class="btn btn-yellow fw-bold btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevaCategoria">
+                <i class="bi bi-plus-circle me-1"></i> Nueva Categoría
+            </button>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- TABLA DE CATEGORÍAS -->
+    <div class="card card-custom shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Icono</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th class="text-center">Reportes Asociados</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categorias %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="bi {{ cat.icono }} fs-5 text-primary"></i>
+                                </div>
+                            </td>
+                            <td>
+                                <strong class="text-navy">{{ cat.nombre }}</strong>
+                                <small class="text-muted d-block font-monospace">slug: {{ cat.slug }}</small>
+                            </td>
+                            <td class="small text-muted" style="max-width: 300px;">
+                                {{ cat.descripcion or 'Sin descripción específica.' }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border px-2 py-1">{{ cat.total_reportes }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if cat.activa == 1 %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Activa</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border">Inactiva</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalEditar{{ cat.id }}" title="Editar categoría">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form method="POST" action="{{ url_for('admin.categorias') }}" class="d-inline">
+                                        <input type="hidden" name="action" value="toggle">
+                                        <input type="hidden" name="cat_id" value="{{ cat.id }}">
+                                        <button type="submit" class="btn btn-outline-secondary" title="{% if cat.activa == 1 %}Desactivar{% else %}Activar{% endif %}">
+                                            <i class="bi {% if cat.activa == 1 %}bi-toggle-on text-success{% else %}bi-toggle-off text-muted{% endif %} fs-6"></i>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Modal Editar Categoría -->
+                                <div class="modal fade" id="modalEditar{{ cat.id }}" tabindex="-1" aria-labelledby="modalLabel{{ cat.id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered text-start">
+                                        <div class="modal-content">
+                                            <form method="POST" action="{{ url_for('admin.categorias') }}">
+                                                <input type="hidden" name="action" value="editar">
+                                                <input type="hidden" name="cat_id" value="{{ cat.id }}">
+
+                                                <div class="modal-header bg-navy text-white" style="background-color: var(--primary-navy);">
+                                                    <h6 class="modal-title fw-bold text-white" id="modalLabel{{ cat.id }}">
+                                                        <i class="bi bi-pencil-square me-2 text-warning"></i> Editar Categoría
+                                                    </h6>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+
+                                                <div class="modal-body p-4">
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold text-navy small">Nombre de la Categoría *</label>
+                                                        <input type="text" class="form-control" name="nombre" value="{{ cat.nombre }}" required>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold text-navy small">Clase de Icono (Bootstrap Icons) *</label>
+                                                        <input type="text" class="form-control" name="icono" value="{{ cat.icono }}" required>
+                                                        <div class="form-text">Ejemplo: bi-cone-striped, bi-lightbulb, bi-droplet-half</div>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold text-navy small">Descripción</label>
+                                                        <textarea class="form-control" name="descripcion" rows="3">{{ cat.descripcion or '' }}</textarea>
+                                                    </div>
+
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" name="activa" id="activaCheck{{ cat.id }}" {% if cat.activa == 1 %}checked{% endif %}>
+                                                        <label class="form-check-label fw-semibold" for="activaCheck{{ cat.id }}">Categoría Activa</label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                    <button type="submit" class="btn btn-sm btn-navy fw-bold">Guardar Cambios</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CREAR NUEVA CATEGORÍA -->
+<div class="modal fade" id="modalNuevaCategoria" tabindex="-1" aria-labelledby="modalNuevaCatLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.categorias') }}">
+                <input type="hidden" name="action" value="crear">
+
+                <div class="modal-header bg-navy text-white" style="background-color: var(--primary-navy);">
+                    <h6 class="modal-title fw-bold text-white" id="modalNuevaCatLabel">
+                        <i class="bi bi-tag-fill me-2 text-warning"></i> Nueva Categoría Comunitaria
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="nombre_nuevo" class="form-label fw-bold text-navy small">Nombre de la Categoría *</label>
+                        <input type="text" class="form-control" id="nombre_nuevo" name="nombre" placeholder="Ej. Banquetas dañadas" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="icono_nuevo" class="form-label fw-bold text-navy small">Clase de Icono (Bootstrap Icons) *</label>
+                        <input type="text" class="form-control" id="icono_nuevo" name="icono" value="bi-exclamation-triangle" required>
+                        <div class="form-text">Consulta iconos en <a href="https://icons.getbootstrap.com" target="_blank">icons.getbootstrap.com</a></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="desc_nuevo" class="form-label fw-bold text-navy small">Descripción</label>
+                        <textarea class="form-control" id="desc_nuevo" name="descripcion" rows="3" placeholder="Detalles de lo que abarca esta categoría..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-yellow fw-bold">Crear Categoría</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Atender Reporte #{{ reporte.folio }} - Panel Administrativo{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado -->
+    <div class="d-md-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark fw-bold">PANEL ADMIN</span>
+                <h2 class="section-title mb-0">Atención del Reporte #{{ reporte.folio }}</h2>
+            </div>
+            <div class="section-accent-bar mb-0 mt-1"></div>
+            <p class="text-muted small mb-0">Evalúa la incidencia comunitaria, adjunta evidencia de resolución y actualiza la bitácora.</p>
+        </div>
+        <div class="mt-3 mt-md-0 d-flex gap-2">
+            <a href="{{ url_for('admin.reportes') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Lista de Reportes
+            </a>
+            <a href="{{ url_for('admin.ficha_imprimible', id=reporte.id) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-printer me-1"></i> Imprimir Ficha Oficial
+            </a>
+            <form method="POST" action="{{ url_for('admin.eliminar_reporte', id=reporte.id) }}" onsubmit="return confirm('¿Seguro que deseas eliminar este reporte de forma permanente?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i> Eliminar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Columna Izquierda: Formulario de Actualización de Estado y Evidencia -->
+        <div class="col-lg-6">
+            <!-- Formulario de Estado Administrativo -->
+            <div class="card card-custom shadow-sm mb-4 border-primary">
+                <div class="card-header bg-navy text-white py-3 px-4" style="background-color: var(--primary-navy);">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-sliders me-2 text-warning fs-5"></i>
+                            <h6 class="mb-0 fw-bold text-white">Actualizar Estatus y Evidencia</h6>
+                        </div>
+                        <span class="badge bg-warning text-dark font-monospace">{{ reporte.folio }}</span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('admin.detalle_reporte', id=reporte.id) }}" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="estado" class="form-label fw-bold text-navy">
+                                <i class="bi bi-flag-fill text-primary me-1"></i> Estado del Reporte *
+                            </label>
+                            <select name="estado" id="estado" class="form-select form-select-lg fs-6" required>
+                                <option value="Pendiente" {% if reporte.estado == 'Pendiente' %}selected{% endif %}>
+                                    🟡 Pendiente (En espera de revisión y programación de cuadrilla)
+                                </option>
+                                <option value="En proceso" {% if reporte.estado == 'En proceso' %}selected{% endif %}>
+                                    🔵 En proceso (Cuadrilla técnica en sitio / Reparación en marcha)
+                                </option>
+                                <option value="Resuelto" {% if reporte.estado == 'Resuelto' %}selected{% endif %}>
+                                    🟢 Resuelto (Problema reparado satisfactoriamente)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- FOTO DE RESOLUCIÓN (TRABAJO TERMINADO) -->
+                        <div class="mb-3 p-3 rounded bg-light border border-success border-opacity-50">
+                            <label for="foto_resolucion" class="form-label fw-bold text-navy mb-1">
+                                <i class="bi bi-camera-fill text-success me-1"></i> Fotografía de Solución (Evidencia "Después")
+                            </label>
+                            <input type="file" name="foto_resolucion" id="foto_resolucion" class="form-control" accept="image/*">
+                            <div class="form-text small">
+                                Sube la foto del trabajo terminado para generar la comparativa <strong>Antes vs. Después</strong> visible para el ciudadano y en la ficha técnica.
+                            </div>
+                            {% if reporte.foto_resolucion %}
+                                <div class="mt-2 text-success small">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Ya existe una foto de resolución registrada. Puedes subir otra para reemplazarla.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="respuesta_admin" class="form-label fw-bold text-navy">
+                                <i class="bi bi-chat-left-quote-fill text-primary me-1"></i> Observaciones o Respuesta Oficial al Ciudadano
+                            </label>
+                            <textarea name="respuesta_admin" id="respuesta_admin" rows="4" class="form-control" 
+                                      placeholder="Ej. Cuadrilla de Alumbrado Público sustituyó lámpara LED de 100W y reparó cableado subterráneo...">{{ reporte.respuesta_admin or '' }}</textarea>
+                            <div class="form-text">Esta información se guardará en la bitácora y enviará una notificación automática al ciudadano.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-yellow fw-bold px-4 py-2 shadow-sm">
+                                <i class="bi bi-check2-circle me-1"></i> Guardar Cambios y Notificar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bitácora y Línea de Tiempo (Historial) -->
+            <div class="card card-custom p-4 shadow-sm mb-4">
+                <h6 class="fw-bold text-navy mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>Bitácora de Estados (Timeline)</h6>
+                {% if historial %}
+                    <div class="timeline">
+                        {% for h in historial %}
+                            <div class="d-flex gap-3 mb-3">
+                                <div>
+                                    <span class="badge rounded-circle {% if h.estado_nuevo == 'Resuelto' %}bg-success{% elif h.estado_nuevo == 'En proceso' %}bg-info text-white{% else %}bg-warning text-dark{% endif %} p-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        <i class="bi {% if h.estado_nuevo == 'Resuelto' %}bi-check-lg{% elif h.estado_nuevo == 'En proceso' %}bi-tools{% else %}bi-clock{% endif %}"></i>
+                                    </span>
+                                </div>
+                                <div class="flex-grow-1 p-2.5 rounded bg-light border small">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <strong class="text-navy">Estado: {{ h.estado_nuevo }}</strong>
+                                        <small class="text-muted">{{ h.fecha }}</small>
+                                    </div>
+                                    <p class="mb-1 text-dark">{{ h.comentario }}</p>
+                                    <small class="text-muted fst-italic">Por: {{ h.autor_nombre or 'Sistema' }} ({{ (h.autor_rol or 'ciudadano')|capitalize }})</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">Sin historial registrado.</p>
+                {% endif %}
+            </div>
+
+            <!-- Datos del Ciudadano Solicitante -->
+            <div class="card card-custom p-4 shadow-sm mb-4">
+                <h6 class="fw-bold text-navy mb-3"><i class="bi bi-person-badge-fill me-2 text-primary"></i>Datos del Solicitante</h6>
+                <div class="row g-2 small">
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Nombre:</span>
+                        <strong class="text-dark">{{ reporte.usuario_nombre }}</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Correo:</span>
+                        <strong class="text-dark">{{ reporte.usuario_email }}</strong>
+                    </div>
+                    <div class="col-sm-6 mt-2">
+                        <span class="text-muted d-block">Teléfono:</span>
+                        <span class="text-dark">{{ reporte.usuario_telefono or 'No proporcionado' }}</span>
+                    </div>
+                    <div class="col-sm-6 mt-2">
+                        <span class="text-muted d-block">Apoyos Vecinales:</span>
+                        <span class="badge bg-warning text-dark fw-bold">+{{ reporte.votos_count }} votos comunitarios</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Detalle de la incidencia, Fotografía y Mapa -->
+        <div class="col-lg-6">
+            <!-- Incidencia -->
+            <div class="card card-custom p-4 shadow-sm mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-light-blue text-primary border border-info px-2 py-1">
+                        <i class="bi {{ reporte.categoria_icono }} me-1"></i> {{ reporte.categoria_nombre }}
+                    </span>
+                    <div>
+                        <span class="badge bg-warning bg-opacity-25 text-dark border border-warning me-1">
+                            <i class="bi bi-people"></i> {{ reporte.votos_count }} votos
+                        </span>
+                        {% if reporte.estado == 'Resuelto' %}
+                            <span class="badge badge-status badge-resuelto"><i class="bi bi-check2"></i> Resuelto</span>
+                        {% elif reporte.estado == 'En proceso' %}
+                            <span class="badge badge-status badge-en-proceso"><i class="bi bi-tools"></i> En proceso</span>
+                        {% else %}
+                            <span class="badge badge-status badge-pendiente"><i class="bi bi-clock"></i> Pendiente</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-navy mb-2">{{ reporte.titulo }}</h5>
+                <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ reporte.direccion }}</p>
+
+                <div class="p-3 bg-light rounded border mb-3">
+                    <h6 class="small fw-bold text-secondary text-uppercase mb-1">Descripción reportada:</h6>
+                    <p class="mb-0 text-dark small" style="line-height: 1.5;">{{ reporte.descripcion }}</p>
+                </div>
+
+                <!-- Comparativa Antes y Después -->
+                <div class="row g-2 mb-3">
+                    <div class="col-{% if reporte.foto_resolucion %}6{% else %}12{% endif %}">
+                        <div class="card border rounded overflow-hidden">
+                            <div class="card-header bg-dark text-white py-1 px-2 d-flex justify-content-between align-items-center">
+                                <small class="fw-bold"><i class="bi bi-camera me-1"></i> Inicial</small>
+                                <span class="badge bg-secondary" style="font-size: 0.65rem;">Antes</span>
+                            </div>
+                            <div class="card-body p-0 text-center bg-light" style="min-height: 160px;">
+                                {% if reporte.foto %}
+                                    <a href="{{ url_for('static', filename='uploads/' + reporte.foto) }}" target="_blank">
+                                        <img src="{{ url_for('static', filename='uploads/' + reporte.foto) }}" alt="Fotografía Inicial" class="img-fluid w-100" style="max-height: 200px; object-fit: cover;" onerror="this.onerror=null; this.src='/static/img/placeholder.svg';">
+                                    </a>
+                                {% else %}
+                                    <img src="{{ url_for('static', filename='img/placeholder.svg') }}" alt="Sin foto" class="img-fluid w-100" style="max-height: 160px; object-fit: cover;">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if reporte.foto_resolucion %}
+                    <div class="col-6">
+                        <div class="card border border-success rounded overflow-hidden">
+                            <div class="card-header bg-success text-white py-1 px-2 d-flex justify-content-between align-items-center">
+                                <small class="fw-bold"><i class="bi bi-check-all me-1"></i> Solución</small>
+                                <span class="badge bg-white text-success fw-bold" style="font-size: 0.65rem;">Después</span>
+                            </div>
+                            <div class="card-body p-0 text-center bg-light" style="min-height: 160px;">
+                                <a href="{{ url_for('static', filename='uploads/' + reporte.foto_resolucion) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename='uploads/' + reporte.foto_resolucion) }}" alt="Fotografía de Resolución" class="img-fluid w-100" style="max-height: 200px; object-fit: cover;" onerror="this.onerror=null; this.src='/static/img/placeholder.svg';">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Ubicación en Mapa -->
+                <h6 class="small fw-bold text-secondary text-uppercase mt-3 mb-2">Ubicación GPS:</h6>
+                {% if reporte.latitud and reporte.longitud %}
+                    <div id="admin-report-map" style="height: 220px; border-radius: 8px; border: 1px solid #CBD5E1;"></div>
+                {% else %}
+                    <div class="p-3 bg-light text-center text-muted small rounded">Sin coordenadas geográficas.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if reporte.latitud and reporte.longitud %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const lat = {{ reporte.latitud }};
+    const lng = {{ reporte.longitud }};
+    const admMap = L.map('admin-report-map').setView([lat, lng], 16);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(admMap);
+
+    L.marker([lat, lng]).addTo(admMap)
+     .bindPopup("<b>{{ reporte.folio }}</b><br>{{ reporte.direccion }}").openPopup();
+});
+</script>
+{% endif %}
+{% endblock %}

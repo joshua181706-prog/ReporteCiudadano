@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Administración de Usuarios - Panel Administrativo{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-md-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark fw-bold">ADMINISTRACIÓN</span>
+                <h2 class="section-title mb-0">Gestión de Usuarios</h2>
+            </div>
+            <div class="section-accent-bar mb-0 mt-1"></div>
+            <p class="text-muted small mb-0">Administra cuentas ciudadanas, roles de acceso y permisos del sistema.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Ir al Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Barra de búsqueda -->
+    <div class="card card-custom p-3 mb-4 shadow-sm">
+        <form method="GET" action="{{ url_for('admin.usuarios') }}" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" class="form-control" name="busqueda" placeholder="Buscar por nombre, correo electrónico o colonia..." value="{{ busqueda or '' }}">
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-navy w-100">Buscar</button>
+                {% if busqueda %}
+                    <a href="{{ url_for('admin.usuarios') }}" class="btn btn-outline-secondary" title="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLA DE USUARIOS -->
+    <div class="card card-custom shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Usuario</th>
+                        <th>Contacto</th>
+                        <th>Colonia / Sector</th>
+                        <th class="text-center">Rol</th>
+                        <th class="text-center">Reportes</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-navy">{{ u.nombre }}</div>
+                                <small class="text-muted">{{ u.email }}</small>
+                            </td>
+                            <td>
+                                <small class="text-dark"><i class="bi bi-telephone text-primary me-1"></i>{{ u.telefono or 'Sin teléfono' }}</small>
+                            </td>
+                            <td>
+                                <small class="text-muted"><i class="bi bi-geo-alt text-danger me-1"></i>{{ u.colonia or 'Sin especificar' }}</small>
+                            </td>
+                            <td class="text-center">
+                                {% if u.rol == 'admin' %}
+                                    <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="bi bi-shield-lock me-1"></i> Admin</span>
+                                {% else %}
+                                    <span class="badge bg-light text-primary border border-info px-2 py-1"><i class="bi bi-person me-1"></i> Ciudadano</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border">{{ u.total_reportes }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if u.activo == 1 %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="dropdown d-inline">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Gestionar
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                                        <!-- Cambiar Rol -->
+                                        <li>
+                                            <form method="POST" action="{{ url_for('admin.cambiar_rol_usuario', id=u.id) }}">
+                                                <input type="hidden" name="rol" value="{% if u.rol == 'admin' %}ciudadano{% else %}admin{% endif %}">
+                                                <button type="submit" class="dropdown-item">
+                                                    <i class="bi bi-arrow-repeat me-2"></i> Cambiar a {% if u.rol == 'admin' %}Ciudadano{% else %}Administrador{% endif %}
+                                                </button>
+                                            </form>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <!-- Activar / Suspender -->
+                                        <li>
+                                            <form method="POST" action="{{ url_for('admin.toggle_usuario_activo', id=u.id) }}">
+                                                <button type="submit" class="dropdown-item {% if u.activo == 1 %}text-danger{% else %}text-success{% endif %}">
+                                                    <i class="bi {% if u.activo == 1 %}bi-person-slash{% else %}bi-person-check{% endif %} me-2"></i>
+                                                    {% if u.activo == 1 %}Suspender cuenta{% else %}Reactivar cuenta{% endif %}
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

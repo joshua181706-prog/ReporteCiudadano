@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Notificaciones{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- ENCABEZADO -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <div>
+                    <h3 class="fw-bold text-navy mb-1">
+                        <i class="bi bi-bell-fill text-warning me-2"></i> Centro de Notificaciones
+                    </h3>
+                    <p class="text-muted small mb-0">
+                        Avisos en tiempo real sobre el estatus de tus reportes y actualizaciones del municipio.
+                    </p>
+                </div>
+                {% if notificaciones %}
+                    <form method="POST" action="{{ url_for('citizen.marcar_todas_notificaciones') }}" class="mt-2 mt-sm-0">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-check2-all me-1"></i> Marcar todas como leídas
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {% if notificaciones %}
+                <div class="list-group shadow-sm border-0">
+                    {% for n in notificaciones %}
+                        <div class="list-group-item list-group-item-action p-3 mb-2 rounded border {% if not n.leida %}bg-white border-primary border-opacity-50 shadow-sm{% else %}bg-light text-muted{% endif %}" id="notif-item-{{ n.id }}">
+                            <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if not n.leida %}
+                                        <span class="badge bg-primary rounded-circle p-1" style="width: 10px; height: 10px;"> </span>
+                                    {% endif %}
+                                    <h6 class="mb-0 fw-bold {% if not n.leida %}text-navy{% else %}text-secondary{% endif %}">
+                                        {{ n.titulo }}
+                                    </h6>
+                                </div>
+                                <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ n.fecha }}</small>
+                            </div>
+
+                            <p class="mb-2 text-dark" style="font-size: 0.95rem;">
+                                {{ n.mensaje }}
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                {% if n.reporte_folio %}
+                                    <a href="{{ url_for('public.consulta_folio', folio=n.reporte_folio) }}" class="btn btn-sm btn-outline-navy py-1 px-2.5">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i> Ver reporte #{{ n.reporte_folio }}
+                                    </a>
+                                {% else %}
+                                    <span></span>
+                                {% endif %}
+
+                                {% if not n.leida %}
+                                    <button type="button" class="btn btn-sm btn-link text-muted p-0 text-decoration-none" onclick="marcarLeida({{ n.id }})">
+                                        <i class="bi bi-check2 me-1"></i> Marcar como leída
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card shadow-sm border-0 text-center py-5">
+                    <div class="card-body">
+                        <i class="bi bi-bell-slash display-3 text-muted mb-3 d-block"></i>
+                        <h5 class="fw-bold text-navy">No tienes notificaciones</h5>
+                        <p class="text-muted">Cuando haya novedades sobre tus reportes comunitarios aparecerán aquí.</p>
+                        <a href="{{ url_for('citizen.nuevo_reporte') }}" class="btn btn-yellow px-4">
+                            <i class="bi bi-plus-circle me-1"></i> Crear un nuevo reporte
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function marcarLeida(notifId) {
+    fetch(`/api/notificaciones/marcar-leida/${notifId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const item = document.getElementById(`notif-item-${notifId}`);
+            if (item) {
+                item.classList.remove('bg-white', 'border-primary', 'shadow-sm');
+                item.classList.add('bg-light', 'text-muted');
+                const btn = item.querySelector('button[onclick]');
+                if (btn) btn.remove();
+            }
+        }
+    })
+    .catch(err => console.error(err));
+}
+</script>
+{% endblock %}

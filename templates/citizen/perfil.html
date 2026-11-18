@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil - Reporte Ciudadano{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="section-title mb-1">Perfil del Ciudadano</h2>
+                    <div class="section-accent-bar mb-0"></div>
+                    <p class="text-muted small mb-0">Gestiona tu información de contacto y credenciales de seguridad.</p>
+                </div>
+                <a href="{{ url_for('citizen.mis_reportes') }}" class="btn btn-outline-navy btn-sm">
+                    <i class="bi bi-card-checklist me-1"></i> Ir a Mis Reportes
+                </a>
+            </div>
+
+            <!-- Datos Generales -->
+            <div class="card card-custom shadow-sm mb-4">
+                <div class="card-header bg-navy text-white py-3 px-4" style="background-color: var(--primary-navy);">
+                    <h5 class="mb-0 fw-bold text-white"><i class="bi bi-person-circle me-2 text-warning"></i>Información Personal</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('citizen.perfil') }}">
+                        <input type="hidden" name="action" value="update_info">
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label fw-bold text-navy">Nombre Completo *</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" value="{{ user.nombre }}" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-bold text-navy">Correo Electrónico (Identificador)</label>
+                                <input type="email" class="form-control bg-light" id="email" value="{{ user.email }}" readonly>
+                                <div class="form-text">El correo está vinculado a tu cuenta ciudadana.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="telefono" class="form-label fw-bold text-navy">Teléfono de Contacto</label>
+                                <input type="tel" class="form-control" id="telefono" name="telefono" value="{{ user.telefono or '' }}" placeholder="555-000-0000">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="colonia" class="form-label fw-bold text-navy">Colonia / Sector Habitual</label>
+                                <input type="text" class="form-control" id="colonia" name="colonia" value="{{ user.colonia or '' }}" placeholder="Colonia donde vives">
+                            </div>
+                        </div>
+
+                        <div class="pt-3 mt-3 border-top text-end">
+                            <button type="submit" class="btn btn-navy fw-bold">
+                                <i class="bi bi-check-lg me-1"></i> Guardar Cambios del Perfil
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cambio de Contraseña -->
+            <div class="card card-custom shadow-sm">
+                <div class="card-header bg-light py-3 px-4 border-bottom">
+                    <h5 class="mb-0 fw-bold text-navy"><i class="bi bi-shield-lock me-2 text-primary"></i>Cambiar Contraseña</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('citizen.perfil') }}">
+                        <input type="hidden" name="action" value="change_password">
+
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label for="current_password" class="form-label fw-bold text-navy">Contraseña Actual *</label>
+                                <input type="password" class="form-control" id="current_password" name="current_password" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="new_password" class="form-label fw-bold text-navy">Nueva Contraseña *</label>
+                                <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="confirm_password" class="form-label fw-bold text-navy">Confirmar Nueva Contraseña *</label>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" required>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 mt-3 border-top text-end">
+                            <button type="submit" class="btn btn-yellow fw-bold">
+                                <i class="bi bi-key-fill me-1"></i> Actualizar Contraseña
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

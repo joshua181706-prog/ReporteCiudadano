@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Reporte Ciudadano{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero-section text-white">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <!-- Distintivo Cívico con Murciélago sutil -->
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3" style="background-color: rgba(255, 255, 255, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);">
+                    <!-- Icono discreto estilizado -->
+                    <svg width="20" height="14" viewBox="0 0 48 32" fill="none">
+                        <path d="M 24 16 C 25.5 16, 27 13.5, 28 12 C 27.5 15, 29.5 16, 32 15 C 34.5 14, 38 12.5, 39 17 C 36.5 18, 35 20, 34 24 C 31 23, 27.5 25, 24 29 C 20.5 25, 17 23, 14 24 C 13 20, 11.5 18, 9 17 C 10 12.5, 13.5 14, 16 15 C 18.5 16, 20.5 15, 20 12 C 21 13.5, 22.5 16, 24 16 Z" fill="#F59E0B"/>
+                    </svg>
+                    <span class="small fw-semibold text-light">Vigilancia y Participación Ciudadana</span>
+                </div>
+
+                <!-- TEXTO PRINCIPAL SOLICITADO -->
+                <h1 class="hero-title mb-3">Una comunidad mejor comienza con un reporte</h1>
+                
+                <p class="hero-subtitle">
+                    Transforma tu entorno urbano. Reporta baches, fugas de agua, fallas de alumbrado y problemas comunitarios en tiempo real con seguimiento directo y transparente.
+                </p>
+
+                <!-- BOTONES PRINCIPALES SOLICITADOS -->
+                <div class="d-flex flex-wrap gap-3 pt-2">
+                    <a href="{{ url_for('citizen.nuevo_reporte') }}" class="btn btn-yellow btn-lg px-4 py-3 fw-bold d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-plus-circle-fill fs-5"></i> Crear nuevo reporte
+                    </a>
+                    <a href="{{ url_for('public.mapa') }}" class="btn btn-outline-light btn-lg px-4 py-3 fw-bold d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-map-fill fs-5 text-warning"></i> Consultar reportes
+                    </a>
+                    <button type="button" class="btn btn-outline-info text-white btn-lg px-3 py-3 fw-semibold d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalInstalarApp">
+                        <i class="bi bi-phone text-warning fs-5"></i> Instalar en Celular
+                    </button>
+                </div>
+
+                <!-- BÚSQUEDA RÁPIDA DE FOLIO CIUDADANO (SIN INICIAR SESIÓN) -->
+                <div class="mt-4 pt-1">
+                    <form method="GET" action="{{ url_for('public.consulta_folio') }}" class="d-flex gap-2" style="max-width: 520px;">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-white text-muted border-0"><i class="bi bi-qr-code"></i></span>
+                            <input type="text" name="folio" class="form-control border-0 font-monospace text-uppercase" placeholder="Consultar folio (ej: RC-2026-0001)" required>
+                            <button type="submit" class="btn btn-warning fw-bold px-3">
+                                Rastrear <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Indicadores Rápidos -->
+                <div class="row g-3 mt-4 pt-3 border-top border-white border-opacity-10 text-center text-sm-start">
+                    <div class="col-4">
+                        <div class="h3 fw-bold text-white mb-0">{{ stats.total }}</div>
+                        <small class="text-light-50">Reportes Generados</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 fw-bold text-info mb-0">{{ stats.en_proceso }}</div>
+                        <small class="text-light-50">En Atención</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 fw-bold text-success mb-0">{{ stats.resueltos }}</div>
+                        <small class="text-light-50">Resueltos con Éxito</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 text-center">
+                <!-- IMAGEN DE CIUDAD O COMUNIDAD VECTORIAL -->
+                <div class="position-relative">
+                    <img src="{{ url_for('static', filename='img/hero-city.svg') }}" alt="Comunidad Inteligente y Activa" class="img-fluid rounded-4 shadow-lg border border-primary border-opacity-25" style="max-height: 420px; width: 100%; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN: CATEGORÍAS PRINCIPALES SOLICITADAS -->
+<section class="py-5 bg-white">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Categorías Principales</h2>
+            <div class="section-accent-bar mx-auto"></div>
+            <p class="text-muted max-w-600 mx-auto">
+                Selecciona la categoría que corresponda a la incidencia para canalizar tu reporte de manera inmediata a la dependencia responsable.
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            {% for cat in categorias %}
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ url_for('public.mapa', categoria_id=cat.id) }}" class="category-card h-100">
+                        <div class="category-box">
+                            <div class="category-icon">
+                                <i class="bi {{ cat.icono }}"></i>
+                            </div>
+                            <h6 class="fw-bold text-navy mb-1">{{ cat.nombre }}</h6>
+                            <span class="badge bg-white text-secondary border small">{{ cat.total_reportes }} activos</span>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{{ url_for('citizen.nuevo_reporte') }}" class="btn btn-navy px-4 py-2">
+                <i class="bi bi-camera me-2"></i> Reportar un problema en estas categorías
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN: CÓMO FUNCIONA EL SISTEMA -->
+<section class="py-5 bg-light-blue-section">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <h2 class="section-title">¿Cómo funciona Reporte Ciudadano?</h2>
+            <div class="section-accent-bar mx-auto"></div>
+            <p class="text-muted">Un flujo sencillo y transparente en tres pasos</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card card-light-blue p-4 text-center h-100">
+                    <div class="rounded-circle bg-white shadow-sm d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                        <i class="bi bi-pin-map-fill text-primary fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy">1. Detecta y Ubica</h5>
+                    <p class="text-muted small mb-0">
+                        Fotografía el problema en tu calle, selecciona la categoría y marca el punto exacto en el mapa interactivo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-light-blue p-4 text-center h-100">
+                    <div class="rounded-circle bg-white shadow-sm d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                        <i class="bi bi-gear-wide-connected text-warning fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy">2. Canalización Oficial</h5>
+                    <p class="text-muted small mb-0">
+                        La administración evalúa el reporte, le asigna un número de folio y envía la cuadrilla operativa necesaria.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-light-blue p-4 text-center h-100">
+                    <div class="rounded-circle bg-white shadow-sm d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                        <i class="bi bi-check-circle-fill text-success fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy">3. Solución y Transparencia</h5>
+                    <p class="text-muted small mb-0">
+                        Recibe el estatus actualizado y evidencia de la reparación terminada. Toda la colonia se beneficia.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN: REPORTES RECIENTES -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="section-title mb-1">Últimos Reportes Atendidos</h2>
+                <div class="section-accent-bar mb-0"></div>
+            </div>
+            <a href="{{ url_for('public.mapa') }}" class="btn btn-outline-navy btn-sm mt-3 mt-sm-0">
+                <i class="bi bi-map me-1"></i> Explorar todos en el mapa
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for rep in recientes %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-custom h-100 d-flex flex-column">
+                        <div class="position-relative">
+                            {% if rep.foto %}
+                                <img src="{{ url_for('static', filename='uploads/' + rep.foto) }}" alt="{{ rep.titulo }}" class="card-img-top" style="height: 160px; object-fit: cover;">
+                            {% else %}
+                                <img src="{{ url_for('static', filename='img/placeholder.svg') }}" alt="Sin foto" class="card-img-top" style="height: 160px; object-fit: cover;">
+                            {% endif %}
+                            
+                            <!-- Badge de estado -->
+                            <div class="position-absolute top-0 end-0 m-2">
+                                {% if rep.estado == 'Resuelto' %}
+                                    <span class="badge badge-status badge-resuelto"><i class="bi bi-check2"></i> Resuelto</span>
+                                {% elif rep.estado == 'En proceso' %}
+                                    <span class="badge badge-status badge-en-proceso"><i class="bi bi-hourglass-split"></i> En proceso</span>
+                                {% else %}
+                                    <span class="badge badge-status badge-pendiente"><i class="bi bi-clock"></i> Pendiente</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="card-body p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex align-items-center gap-1 text-muted small mb-1">
+                                <i class="bi {{ rep.categoria_icono }} text-primary"></i>
+                                <span>{{ rep.categoria_nombre }}</span>
+                                <span class="ms-auto text-muted fw-bold">#{{ rep.folio }}</span>
+                            </div>
+                            <h6 class="card-title fw-bold text-navy line-clamp-2 mb-2">
+                                <a href="{{ url_for('public.consulta_folio', folio=rep.folio) }}" class="text-decoration-none text-navy">
+                                    {{ rep.titulo }}
+                                </a>
+                            </h6>
+                            <p class="card-text text-muted small line-clamp-2 flex-grow-1 mb-3">
+                                {{ rep.descripcion }}
+                            </p>
+                            <div class="pt-2 border-top small text-muted d-flex align-items-center justify-content-between">
+                                <div class="text-truncate me-2">
+                                    <i class="bi bi-geo-alt me-1 text-danger"></i>
+                                    <span>{{ rep.direccion }}</span>
+                                </div>
+                                <span class="badge bg-warning bg-opacity-25 text-dark border border-warning" title="Apoyos vecinales">
+                                    <i class="bi bi-hand-thumbs-up"></i> +{{ rep.votos_count }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- BANNER CTA FINAL -->
+<section class="py-5" style="background-color: var(--primary-navy); color: white;">
+    <div class="container text-center py-4">
+        <h2 class="fw-bold mb-3">¿Detectaste un problema en tu calle o colonia?</h2>
+        <p class="text-light-50 max-w-600 mx-auto mb-4">
+            No esperes más. Con un simple reporte ayudas a que las autoridades canalicen cuadrillas de reparación técnica a tu comunidad.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('citizen.nuevo_reporte') }}" class="btn btn-yellow btn-lg px-4 py-2 fw-bold">
+                <i class="bi bi-megaphone-fill me-2"></i> Generar reporte ahora
+            </a>
+            <a href="{{ url_for('public.mapa') }}" class="btn btn-outline-light btn-lg px-4 py-2">
+                <i class="bi bi-compass me-2"></i> Ver mapa interactivo
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

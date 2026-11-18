@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Reporte Ciudadano - Reporte Ciudadano{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Encabezado -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="section-title mb-1">Registrar Nuevo Reporte Comunitario</h2>
+                    <div class="section-accent-bar mb-0"></div>
+                    <p class="text-muted small mb-0">Proporciona los detalles e imagen del problema para canalizar la atención.</p>
+                </div>
+                <a href="{{ url_for('citizen.mis_reportes') }}" class="btn btn-outline-navy btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Volver a Mis Reportes
+                </a>
+            </div>
+
+            <div class="card card-custom shadow-sm border-0">
+                <div class="card-header bg-navy text-white py-3 px-4" style="background-color: var(--primary-navy);">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-megaphone-fill text-warning fs-4 me-2"></i>
+                        <div>
+                            <h5 class="mb-0 fw-bold text-white">Formulario de Incidencia</h5>
+                            <small class="text-light-50">Los datos ingresados son enviados al departamento correspondiente</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('citizen.nuevo_reporte') }}" enctype="multipart/form-data">
+                        
+                        <div class="row g-4">
+                            <!-- Columna 1: Información básica -->
+                            <div class="col-md-6">
+                                <!-- Categoría -->
+                                <div class="mb-3">
+                                    <label for="categoria_id" class="form-label fw-bold text-navy">
+                                        <i class="bi bi-tag-fill text-primary me-1"></i> Categoría del Problema *
+                                    </label>
+                                    <select name="categoria_id" id="categoria_id" class="form-select form-select-lg fs-6" required>
+                                        <option value="">-- Selecciona una categoría --</option>
+                                        {% for cat in categorias %}
+                                            <option value="{{ cat.id }}" {% if form_data.get('categoria_id') == cat.id|string %}selected{% endif %}>
+                                                {{ cat.nombre }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Título del reporte -->
+                                <div class="mb-3">
+                                    <label for="titulo" class="form-label fw-bold text-navy">
+                                        <i class="bi bi-card-heading text-primary me-1"></i> Título del Reporte *
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg fs-6" id="titulo" name="titulo" 
+                                           placeholder="Ej. Fuga de agua potable frente al número 45" 
+                                           value="{{ form_data.get('titulo', '') }}" required>
+                                    <div class="form-text">Describe brevemente la situación principal.</div>
+                                </div>
+
+                                <!-- Descripción detallada -->
+                                <div class="mb-3">
+                                    <label for="descripcion" class="form-label fw-bold text-navy">
+                                        <i class="bi bi-card-text text-primary me-1"></i> Descripción Detallada *
+                                    </label>
+                                    <textarea class="form-control" id="descripcion" name="descripcion" rows="4" 
+                                              placeholder="Explica la magnitud del desperfecto, afectaciones al tránsito o riesgos a la comunidad..." required>{{ form_data.get('descripcion', '') }}</textarea>
+                                </div>
+
+                                <!-- Subir Fotografía -->
+                                <div class="mb-3">
+                                    <label for="foto" class="form-label fw-bold text-navy">
+                                        <i class="bi bi-camera-fill text-primary me-1"></i> Fotografía de Evidencia
+                                    </label>
+                                    <input class="form-control" type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp">
+                                    <div class="form-text">Formatos permitidos: JPG, PNG o WEBP (Máx. 10MB).</div>
+
+                                    <!-- Contenedor de previsualización -->
+                                    <div class="image-preview-container mt-2">
+                                        <div id="previewContainer" class="text-center text-muted p-3">
+                                            <i class="bi bi-image fs-1 opacity-50"></i>
+                                            <p class="small mb-0">La vista previa de la foto aparecerá aquí.</p>
+                                        </div>
+                                        <img id="fotoPreview" src="#" alt="Previsualización" style="display: none;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Columna 2: Ubicación y Mapa Interactivo -->
+                            <div class="col-md-6">
+                                <!-- Dirección -->
+                                <div class="mb-3">
+                                    <label for="direccion" class="form-label fw-bold text-navy">
+                                        <i class="bi bi-signpost-2-fill text-danger me-1"></i> Dirección o Referencia *
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg fs-6" id="direccion" name="direccion" 
+                                           placeholder="Ej. Av. Hidalgo esq. Calle Zaragoza, Col. Centro" 
+                                           value="{{ form_data.get('direccion', '') }}" required>
+                                    <div class="form-text">Calle, número aproximado, colonia y entrecalles.</div>
+                                </div>
+
+                                <!-- Mapa de selección de punto -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label fw-bold text-navy mb-0">
+                                            <i class="bi bi-geo-alt-fill text-danger me-1"></i> Punto en el Mapa
+                                        </label>
+                                        <button type="button" id="btn-get-location" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 11px;">
+                                            <i class="bi bi-geo-alt me-1"></i> Obtener mi ubicación actual
+                                        </button>
+                                    </div>
+                                    <p class="small text-muted mb-2">Haz clic sobre el mapa o arrastra el marcador para fijar la posición exacta del problema:</p>
+                                    
+                                    <div id="map-picker"></div>
+                                </div>
+
+                                <!-- Coordenadas automáticas (lectura/oculto) -->
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label for="latitud" class="form-label small fw-semibold text-muted mb-0">Latitud</label>
+                                        <input type="text" class="form-control form-control-sm bg-light" id="latitud" name="latitud" 
+                                               value="{{ form_data.get('latitud', '22.255000') }}" readonly>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="longitud" class="form-label small fw-semibold text-muted mb-0">Longitud</label>
+                                        <input type="text" class="form-control form-control-sm bg-light" id="longitud" name="longitud" 
+                                               value="{{ form_data.get('longitud', '-97.868600') }}" readonly>
+                                    </div>
+                                </div>
+
+                                <!-- Fecha de registro informativa -->
+                                <div class="p-3 bg-light rounded border small text-muted mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-calendar3 me-2 text-primary"></i>
+                                        <span>Fecha del reporte: <strong>Hoy (registro inmediato en tiempo real)</strong></span>
+                                    </div>
+                                    <div class="d-flex align-items-center mt-1">
+                                        <i class="bi bi-person-badge me-2 text-primary"></i>
+                                        <span>Reportado por: <strong>{{ session.get('user_nombre') }}</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botón Enviar Reporte -->
+                        <div class="pt-4 border-top text-end d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('citizen.mis_reportes') }}" class="btn btn-outline-secondary px-4">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-yellow btn-lg px-5 fw-bold shadow">
+                                <i class="bi bi-send-fill me-2"></i> Enviar Reporte a Revisión
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const curLat = parseFloat("{{ form_data.get('latitud', '22.255000') }}");
+    const curLng = parseFloat("{{ form_data.get('longitud', '-97.868600') }}");
+    initMapPicker(curLat, curLng);
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Administrativo - Reporte Ciudadano{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado con navegación administrativa -->
+    <div class="d-md-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark fw-bold">ADMINISTRACIÓN</span>
+                <h2 class="section-title mb-0">Tablero de Control Institucional</h2>
+            </div>
+            <div class="section-accent-bar mb-0 mt-1"></div>
+            <p class="text-muted small mb-0">Métricas en tiempo real, gestión de incidencias urbanas y atención ciudadana.</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{{ url_for('admin.reportes') }}" class="btn btn-navy btn-sm">
+                <i class="bi bi-list-check me-1"></i> Gestionar Reportes
+            </a>
+            <a href="{{ url_for('admin.categorias') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-tags me-1"></i> Categorías
+            </a>
+            <a href="{{ url_for('admin.usuarios') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-people me-1"></i> Usuarios
+            </a>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE INDICADORES CLAVE (KPIS) -->
+    <div class="row g-3 mb-4">
+        <!-- Total -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card kpi-total h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold">Total de Reportes</span>
+                        <div class="kpi-number text-navy">{{ stats.total }}</div>
+                        <small class="text-secondary"><i class="bi bi-folder2-open me-1"></i> Registros totales</small>
+                    </div>
+                    <div class="kpi-icon bg-light text-navy">
+                        <i class="bi bi-collection-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pendientes -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card kpi-pending h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold">Pendientes</span>
+                        <div class="kpi-number text-warning" style="color: #D97706 !important;">{{ stats.pendientes }}</div>
+                        <small class="text-muted"><i class="bi bi-clock-history me-1"></i> Por canalizar</small>
+                    </div>
+                    <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-hourglass-top"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- En Proceso -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card kpi-process h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold">En Proceso</span>
+                        <div class="kpi-number text-primary">{{ stats.en_proceso }}</div>
+                        <small class="text-muted"><i class="bi bi-tools me-1"></i> Cuadrilla asignada</small>
+                    </div>
+                    <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-gear-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resueltos -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card kpi-resolved h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold">Resueltos</span>
+                        <div class="kpi-number text-success">{{ stats.resueltos }}</div>
+                        <small class="text-muted"><i class="bi bi-check2-all me-1"></i> Reparaciones listas</small>
+                    </div>
+                    <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE GRÁFICAS ESTADÍSTICAS -->
+    <div class="row g-4 mb-4">
+        <!-- Gráfica 1: Estados -->
+        <div class="col-lg-5">
+            <div class="card card-custom p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold text-navy mb-0">
+                        <i class="bi bi-pie-chart-fill text-primary me-2"></i>Distribución por Estado
+                    </h6>
+                </div>
+                <div style="height: 260px; position: relative;">
+                    <canvas id="chartStatus"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfica 2: Reportes por Categoría -->
+        <div class="col-lg-7">
+            <div class="card card-custom p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold text-navy mb-0">
+                        <i class="bi bi-bar-chart-fill text-primary me-2"></i>Reportes por Categoría
+                    </h6>
+                    <span class="badge bg-light text-dark border small">Total categorías: {{ categorias|length }}</span>
+                </div>
+                <div style="height: 260px; position: relative;">
+                    <canvas id="chartCategories"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE ÚLTIMOS REPORTES REGISTRADOS -->
+    <div class="card card-custom shadow-sm mb-4">
+        <div class="card-header bg-navy text-white d-flex justify-content-between align-items-center py-3 px-4" style="background-color: var(--primary-navy);">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-clock-history me-2 text-warning fs-5"></i>
+                <h6 class="mb-0 fw-bold text-white">Últimos Reportes Registrados</h6>
+            </div>
+            <a href="{{ url_for('admin.reportes') }}" class="btn btn-sm btn-yellow fw-bold py-1 px-3">
+                Ver todos y filtrar
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Folio</th>
+                        <th>Título</th>
+                        <th>Categoría</th>
+                        <th>Ciudadano</th>
+                        <th>Fecha</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end pe-4">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rep in ultimos_reportes %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-navy">
+                                <span class="badge bg-light text-dark border">#{{ rep.folio }}</span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-navy">{{ rep.titulo }}</div>
+                                <small class="text-muted">{{ rep.direccion|truncate(35) }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-light-blue text-primary border border-info border-opacity-25">
+                                    <i class="bi {{ rep.categoria_icono }} me-1"></i> {{ rep.categoria_nombre }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted fw-semibold">{{ rep.usuario_nombre }}</small>
+                            </td>
+                            <td class="text-muted small">
+                                {{ rep.fecha_creacion[:10] }}
+                            </td>
+                            <td class="text-center">
+                                {% if rep.estado == 'Resuelto' %}
+                                    <span class="badge badge-status badge-resuelto"><i class="bi bi-check2"></i> Resuelto</span>
+                                {% elif rep.estado == 'En proceso' %}
+                                    <span class="badge badge-status badge-en-proceso"><i class="bi bi-tools"></i> En proceso</span>
+                                {% else %}
+                                    <span class="badge badge-status badge-pendiente"><i class="bi bi-clock"></i> Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{{ url_for('admin.detalle_reporte', id=rep.id) }}" class="btn btn-sm btn-navy">
+                                    <i class="bi bi-pencil-square me-1"></i> Revisar y Actualizar
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/admin_charts.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const statsData = {{ stats|tojson }};
+    initAdminCharts(statsData);
+});
+</script>
+{% endblock %}
+

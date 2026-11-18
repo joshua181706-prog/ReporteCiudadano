@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 60" width="340" height="60" fill="none">
+  <!-- Símbolo: Escudo cívico moderno con silueta abstracta sutil de murciélago -->
+  <g transform="translate(6, 6)">
+    <!-- Escudo / Fondo geométrico -->
+    <path d="M24 0 L44 8 L44 30 C44 41 24 48 24 48 C24 48 4 41 4 30 L4 8 Z" fill="#0D1B2A" stroke="#1E3E62" stroke-width="1.5" />
+    <path d="M24 4 L40 11 L40 29 C40 38 24 44 24 44 C24 44 8 38 8 29 L8 11 Z" fill="#1B2A4A" opacity="0.6"/>
+    
+    <!-- Silueta abstracta y elegante de murciélago (elemento secundario cívico) -->
+    <!-- Inspiración estilizada y sutil de vigilante ciudadano / radar comunitario -->
+    <path d="M 24 16
+             C 25.5 16, 27 13.5, 28 12
+             C 27.5 15, 29.5 16, 32 15
+             C 34.5 14, 38 12.5, 39 17
+             C 36.5 18, 35 20, 34 24
+             C 31 23, 27.5 25, 24 29
+             C 20.5 25, 17 23, 14 24
+             C 13 20, 11.5 18, 9 17
+             C 10 12.5, 13.5 14, 16 15
+             C 18.5 16, 20.5 15, 20 12
+             C 21 13.5, 22.5 16, 24 16 Z" 
+          fill="#F59E0B" />
+          
+    <!-- Pequeño punto / baliza cívica -->
+    <circle cx="24" cy="35" r="2.5" fill="#38BDF8" />
+  </g>
+
+  <!-- Tipografía REPORTE CIUDADANO -->
+  <text x="64" y="28" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="900" letter-spacing="1.5" fill="#0D1B2A">REPORTE</text>
+  <text x="162" y="28" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="900" letter-spacing="1.5" fill="#0284C7">CIUDADANO</text>
+  
+  <text x="65" y="44" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="2" fill="#64748B">PLATAFORMA COMUNITARIA</text>
+  
+  <!-- Acento amarillo discreto -->
+  <rect x="65" y="48" width="28" height="2.5" rx="1" fill="#F59E0B" />
+</svg>
+

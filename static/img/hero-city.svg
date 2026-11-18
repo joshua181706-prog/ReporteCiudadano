@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%" fill="none">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="60%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Cielo -->
+  <rect width="800" height="480" rx="16" fill="url(#skyGrad)" />
+  <circle cx="400" cy="180" r="160" fill="url(#glowGrad)" />
+
+  <!-- Estrellas y balizas -->
+  <circle cx="120" cy="80" r="1.5" fill="#FFFFFF" opacity="0.8" />
+  <circle cx="280" cy="60" r="1.5" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="680" cy="90" r="1.5" fill="#FFFFFF" opacity="0.7" />
+  <circle cx="520" cy="50" r="2" fill="#FDE047" opacity="0.9" />
+
+  <!-- Silueta sutil de murciélago/vigilante en el cielo nocturno comunitario -->
+  <g transform="translate(380, 75) scale(0.65)" opacity="0.35">
+    <path d="M 24 16
+             C 25.5 16, 27 13.5, 28 12
+             C 27.5 15, 29.5 16, 32 15
+             C 34.5 14, 38 12.5, 39 17
+             C 36.5 18, 35 20, 34 24
+             C 31 23, 27.5 25, 24 29
+             C 20.5 25, 17 23, 14 24
+             C 13 20, 11.5 18, 9 17
+             C 10 12.5, 13.5 14, 16 15
+             C 18.5 16, 20.5 15, 20 12
+             C 21 13.5, 22.5 16, 24 16 Z" 
+          fill="#38BDF8" />
+  </g>
+
+  <!-- Edificios traseros silueta -->
+  <rect x="50" y="240" width="70" height="180" fill="#091E34" />
+  <rect x="140" y="200" width="85" height="220" fill="#0C2540" />
+  <rect x="245" y="150" width="100" height="270" fill="#0E2D4E" />
+  <!-- Antena -->
+  <line x1="295" y1="120" x2="295" y2="150" stroke="#38BDF8" stroke-width="2" />
+  <circle cx="295" cy="118" r="3" fill="#EF4444" />
+  
+  <rect x="365" y="220" width="90" height="200" fill="#0B233D" />
+  <rect x="475" y="170" width="110" height="250" fill="#0F3155" />
+  <rect x="605" y="230" width="75" height="190" fill="#0C2540" />
+  <rect x="700" y="260" width="70" height="160" fill="#091E34" />
+
+  <!-- Ventanas iluminadas -->
+  <g fill="#FDE047" opacity="0.75">
+    <rect x="155" y="220" width="8" height="12" rx="1" />
+    <rect x="175" y="220" width="8" height="12" rx="1" />
+    <rect x="195" y="220" width="8" height="12" rx="1" />
+    <rect x="155" y="245" width="8" height="12" rx="1" />
+    <rect x="195" y="245" width="8" height="12" rx="1" />
+    
+    <rect x="260" y="175" width="12" height="16" rx="1" fill="#38BDF8" />
+    <rect x="285" y="175" width="12" height="16" rx="1" />
+    <rect x="310" y="175" width="12" height="16" rx="1" fill="#38BDF8" />
+    <rect x="260" y="205" width="12" height="16" rx="1" />
+    <rect x="310" y="205" width="12" height="16" rx="1" />
+    
+    <rect x="495" y="195" width="14" height="18" rx="1" />
+    <rect x="525" y="195" width="14" height="18" rx="1" fill="#38BDF8" />
+    <rect x="555" y="195" width="14" height="18" rx="1" />
+    <rect x="495" y="230" width="14" height="18" rx="1" fill="#38BDF8" />
+    <rect x="525" y="230" width="14" height="18" rx="1" />
+  </g>
+
+  <!-- Capa frontal urbana: Calle, parques, farolas y comunidad -->
+  <rect x="0" y="390" width="800" height="90" fill="#1E293B" />
+  <rect x="0" y="420" width="800" height="60" fill="#0F172A" />
+
+  <!-- Líneas de carretera -->
+  <line x1="20" y1="450" x2="100" y2="450" stroke="#FDE047" stroke-width="4" stroke-dasharray="25 15" />
+  <line x1="140" y1="450" x2="260" y2="450" stroke="#FDE047" stroke-width="4" stroke-dasharray="25 15" />
+  <line x1="300" y1="450" x2="480" y2="450" stroke="#FDE047" stroke-width="4" stroke-dasharray="25 15" />
+  <line x1="520" y1="450" x2="680" y2="450" stroke="#FDE047" stroke-width="4" stroke-dasharray="25 15" />
+  <line x1="720" y1="450" x2="790" y2="450" stroke="#FDE047" stroke-width="4" stroke-dasharray="25 15" />
+
+  <!-- Banqueta y árboles -->
+  <rect x="0" y="380" width="800" height="12" fill="#334155" />
+  
+  <!-- Árbol 1 -->
+  <rect x="98" y="355" width="6" height="25" fill="#78350F" />
+  <circle cx="101" cy="340" r="22" fill="#10B981" />
+  <circle cx="109" cy="335" r="16" fill="#059669" />
+
+  <!-- Árbol 2 -->
+  <rect x="420" y="355" width="6" height="25" fill="#78350F" />
+  <circle cx="423" cy="340" r="20" fill="#10B981" />
+
+  <!-- Árbol 3 -->
+  <rect x="670" y="355" width="6" height="25" fill="#78350F" />
+  <circle cx="673" cy="340" r="24" fill="#10B981" />
+
+  <!-- Farolas de alumbrado público iluminadas -->
+  <g>
+    <!-- Farola Izquierda -->
+    <path d="M 200 380 L 200 320 Q 200 310 215 310 L 220 310" stroke="#64748B" stroke-width="3" fill="none" />
+    <ellipse cx="220" cy="312" rx="7" ry="3" fill="#334155" />
+    <path d="M 213 315 L 180 385 L 260 385 Z" fill="#FDE047" opacity="0.15" />
+    <circle cx="220" cy="314" r="4" fill="#FEF08A" />
+
+    <!-- Farola Derecha -->
+    <path d="M 590 380 L 590 320 Q 590 310 605 310 L 610 310" stroke="#64748B" stroke-width="3" fill="none" />
+    <ellipse cx="610" cy="312" rx="7" ry="3" fill="#334155" />
+    <path d="M 603 315 L 570 385 L 650 385 Z" fill="#FDE047" opacity="0.15" />
+    <circle cx="610" cy="314" r="4" fill="#FEF08A" />
+  </g>
+
+  <!-- Pines de reporte ciudadano interactivos flotantes -->
+  <g transform="translate(180, 240)">
+    <circle cx="15" cy="15" r="18" fill="#10B981" opacity="0.25" />
+    <circle cx="15" cy="15" r="12" fill="#10B981" />
+    <path d="M 10 15 L 13 18 L 20 11" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+  <g transform="translate(560, 210)">
+    <circle cx="15" cy="15" r="18" fill="#F59E0B" opacity="0.25" />
+    <circle cx="15" cy="15" r="12" fill="#F59E0B" />
+    <circle cx="15" cy="12" r="2" fill="#FFFFFF" />
+    <line x1="15" y1="16" x2="15" y2="19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+  </g>
+  <g transform="translate(330, 280)">
+    <circle cx="15" cy="15" r="18" fill="#0284C7" opacity="0.25" />
+    <circle cx="15" cy="15" r="12" fill="#0284C7" />
+    <circle cx="15" cy="15" r="4" fill="#FFFFFF" />
+  </g>
+</svg>
+

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Registro Ciudadano - Reporte Ciudadano{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card card-custom shadow-lg border-0">
+                <div class="card-header bg-navy text-white text-center py-4 rounded-top" style="background-color: var(--primary-navy);">
+                    <img src="{{ url_for('static', filename='img/logo-white.svg') }}" alt="Reporte Ciudadano" height="40" class="mb-2">
+                    <h5 class="fw-bold mb-0 text-white">Registro de Ciudadano</h5>
+                    <small class="text-light-50">Únete para reportar y mejorar tu colonia</small>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label fw-semibold text-secondary">
+                                <i class="bi bi-person me-1 text-primary"></i> Nombre Completo *
+                            </label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ej. Ana Patricia Gómez" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold text-secondary">
+                                <i class="bi bi-envelope me-1 text-primary"></i> Correo Electrónico *
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="correo@ejemplo.com" required>
+                            <div class="form-text">Será tu usuario para iniciar sesión y recibir actualizaciones.</div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label for="telefono" class="form-label fw-semibold text-secondary">
+                                    <i class="bi bi-telephone me-1 text-primary"></i> Teléfono (Opcional)
+                                </label>
+                                <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="555-123-4567">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="colonia" class="form-label fw-semibold text-secondary">
+                                    <i class="bi bi-geo-alt me-1 text-primary"></i> Colonia / Sector *
+                                </label>
+                                <input type="text" class="form-control" id="colonia" name="colonia" placeholder="Ej. Col. Del Valle" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-md-6">
+                                <label for="password" class="form-label fw-semibold text-secondary">
+                                    <i class="bi bi-lock me-1 text-primary"></i> Contraseña *
+                                </label>
+                                <input type="password" class="form-control" id="password" name="password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="confirm_password" class="form-label fw-semibold text-secondary">
+                                    <i class="bi bi-shield-check me-1 text-primary"></i> Confirmar Contraseña *
+                                </label>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" placeholder="Repite la contraseña" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-yellow w-100 py-2 fs-6 fw-bold mb-3">
+                            <i class="bi bi-check2-circle me-1"></i> Completar Registro
+                        </button>
+                    </form>
+
+                    <div class="text-center pt-3 border-top">
+                        <span class="small text-muted">¿Ya tienes una cuenta registrada?</span>
+                        <a href="{{ url_for('auth.login') }}" class="small fw-bold text-primary ms-1">Inicia sesión aquí</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

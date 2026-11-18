@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión - Reporte Ciudadano{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card card-custom shadow-lg border-0">
+                <div class="card-header bg-navy text-white text-center py-4 rounded-top" style="background-color: var(--primary-navy);">
+                    <img src="{{ url_for('static', filename='img/logo-white.svg') }}" alt="Reporte Ciudadano" height="42" class="mb-2">
+                    <h5 class="fw-bold mb-0 text-white">Ingreso a la Plataforma</h5>
+                    <small class="text-light-50">Acceso a reportes y servicios comunitarios</small>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold text-secondary">
+                                <i class="bi bi-envelope me-1 text-primary"></i> Correo Electrónico
+                            </label>
+                            <input type="email" class="form-control form-control-lg fs-6" id="email" name="email" placeholder="ejemplo@correo.com" required autofocus>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="password" class="form-label fw-semibold text-secondary mb-0">
+                                    <i class="bi bi-lock me-1 text-primary"></i> Contraseña
+                                </label>
+                            </div>
+                            <input type="password" class="form-control form-control-lg fs-6" id="password" name="password" placeholder="Tu contraseña" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-navy w-100 py-2 fs-6 fw-bold mb-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Iniciar Sesión
+                        </button>
+                    </form>
+
+                    <div class="text-center pt-2 border-top">
+                        <p class="small text-muted mb-3">¿Aún no tienes una cuenta ciudadana?</p>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-yellow w-100 py-2 fw-bold">
+                            <i class="bi bi-person-plus me-1"></i> Crear Cuenta de Ciudadano
+                        </a>
+                    </div>
+
+                    <!-- ACCESOS RÁPIDOS PARA PRUEBAS Y EVALUACIÓN -->
+                    <div class="mt-4 p-3 rounded bg-light border">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-key-fill text-warning me-2"></i>
+                            <span class="small fw-bold text-dark">Credenciales de Demostración</span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary text-start" onclick="fillCredentials('ciudadano@ejemplo.com', 'Ciudadano123!')">
+                                <i class="bi bi-person me-1"></i> Autocompletar: <strong>Ciudadano</strong>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-dark text-start" onclick="fillCredentials('admin@reporteciudadano.gob.mx', 'AdminPassword123!')">
+                                <i class="bi bi-shield-lock me-1"></i> Autocompletar: <strong>Administrador</strong>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function fillCredentials(email, password) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = password;
+}
+</script>
+{% endblock %}
+

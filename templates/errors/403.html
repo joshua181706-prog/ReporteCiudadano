@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso Restringido - 403{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="p-5 card-custom">
+                <i class="bi bi-shield-x text-danger display-1 mb-3"></i>
+                <h1 class="display-5 fw-bold text-navy mb-2">403</h1>
+                <h3 class="fw-bold mb-3">Acceso Denegado</h3>
+                <p class="text-muted mb-4">
+                    No posees los permisos necesarios para visualizar este recurso administrativo.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{{ url_for('public.index') }}" class="btn btn-navy px-4">
+                        <i class="bi bi-house-door me-1"></i> Regresar al Inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

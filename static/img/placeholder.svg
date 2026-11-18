@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%" fill="none">
+  <rect width="600" height="400" fill="#F1F5F9" />
+  <rect x="20" y="20" width="560" height="360" rx="12" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="8 8" />
+  <g transform="translate(250, 130)">
+    <circle cx="50" cy="50" r="45" fill="#E0F2FE" />
+    <path d="M 32 60 L 45 45 L 58 55 L 68 40 L 78 52" stroke="#0284C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <circle cx="42" cy="35" r="4" fill="#F59E0B" />
+  </g>
+  <text x="300" y="245" font-family="'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600" fill="#64748B" text-anchor="middle">Sin fotografía adjunta</text>
+  <text x="300" y="270" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" fill="#94A3B8" text-anchor="middle">Reporte verificado por la comunidad</text>
+</svg>
+
