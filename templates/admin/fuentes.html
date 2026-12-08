@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}Monitor de Fuentes Externas | Reporte Ciudadano{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+        <div>
+            <span class="badge bg-warning text-dark mb-2">
+                <i class="bi bi-rss-fill me-1"></i> Recopilador de Incidentes
+            </span>
+            <h1 class="h3 fw-bold text-navy mb-1">Monitor y Moderación de Fuentes Externas</h1>
+            <p class="text-muted mb-0">
+                Recopila noticias e incidentes urbanos desde feeds RSS externos, clasifícalos automáticamente y aprueba cuáles publicar en el mapa.
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <form method="POST" action="{{ url_for('admin.sincronizar_fuentes') }}">
+                <button type="submit" class="btn btn-navy">
+                    <i class="bi bi-arrow-repeat me-1"></i> Sincronizar Fuentes Ahora
+                </button>
+            </form>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-navy">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Tarjetas Resumen -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Pendientes de Revisión</div>
+                    <div class="h3 fw-bold text-warning mb-0">{{ conteos.pendientes }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Aprobados y Publicados</div>
+                    <div class="h3 fw-bold text-success mb-0">{{ conteos.aprobados }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Descartados</div>
+                    <div class="h3 fw-bold text-secondary mb-0">{{ conteos.descartados }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Fuentes Configuradas</div>
+                    <div class="h3 fw-bold text-navy mb-0">{{ fuentes|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestañas de Filtro -->
+    <ul class="nav nav-pills mb-4 gap-2">
+        {% for tab_estado in ['Pendiente', 'Aprobado', 'Descartado', 'Todos'] %}
+        <li class="nav-item">
+            <a class="nav-link {% if estado_actual == tab_estado %}active bg-navy{% else %}bg-light text-dark{% endif %}"
+               href="{{ url_for('admin.fuentes', estado=tab_estado) }}">
+                {{ tab_estado }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Bandeja de Incidentes Capturados -->
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-navy">
+                <i class="bi bi-inbox-fill me-2"></i>Bandeja de Incidentes ({{ incidentes|length }})
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if incidentes %}
+            <div class="list-group list-group-flush">
+                {% for inc in incidentes %}
+                <div class="list-group-item p-4">
+                    <div class="row g-3 align-items-start">
+                        <div class="col-lg-7">
+                            <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+                                {% if inc.estado_moderacion == 'Pendiente' %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif inc.estado_moderacion == 'Aprobado' %}
+                                    <span class="badge bg-success">Aprobado ({{ inc.reporte_folio }})</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Descartado</span>
+                                {% endif %}
+                                <span class="badge bg-info text-dark">
+                                    <i class="bi bi-rss me-1"></i>{{ inc.fuente_nombre or 'Fuente Externa' }}
+                                </span>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-geo-alt me-1"></i>{{ inc.municipio_detectado or 'Tamaulipas' }}
+                                </span>
+                                {% if inc.categoria_nombre %}
+                                <span class="badge bg-primary-subtle text-primary border">
+                                    <i class="bi {{ inc.categoria_icono }} me-1"></i>Sugerido: {{ inc.categoria_nombre }}
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <h5 class="fw-bold mb-2">{{ inc.titulo }}</h5>
+                            <p class="text-muted small mb-2">{{ inc.descripcion }}</p>
+                            <div class="d-flex flex-wrap gap-3 small text-muted">
+                                {% if inc.fecha_publicacion %}
+                                <span><i class="bi bi-calendar3 me-1"></i>{{ inc.fecha_publicacion }}</span>
+                                {% endif %}
+                                <a href="{{ inc.url_origen }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>Ver nota original
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            {% if inc.estado_moderacion == 'Pendiente' %}
+                            <form method="POST" action="{{ url_for('admin.aprobar_incidente', id=inc.id) }}" class="bg-light p-3 rounded border">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-7">
+                                        <label class="form-label small fw-semibold mb-1">Categoría</label>
+                                        <select name="categoria_id" class="form-select form-select-sm">
+                                            {% for cat in categorias %}
+                                            <option value="{{ cat.id }}" {% if cat.id == inc.categoria_sugerida_id %}selected{% endif %}>
+                                                {{ cat.nombre }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label small fw-semibold mb-1">Prioridad</label>
+                                        <select name="prioridad" class="form-select form-select-sm">
+                                            <option value="Baja">Baja</option>
+                                            <option value="Media" selected>Media</option>
+                                            <option value="Alta">Alta</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Ubicación / Referencia</label>
+                                    <input type="text" name="direccion" class="form-control form-control-sm"
+                                           value="{{ inc.municipio_detectado or 'Tamaulipas' }} - Reportado en prensa local"
+                                           placeholder="Ej. Av. Hidalgo, Tampico">
+                                    <input type="hidden" name="latitud" value="{{ inc.latitud_sugerida or '' }}">
+                                    <input type="hidden" name="longitud" value="{{ inc.longitud_sugerida or '' }}">
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                                        <i class="bi bi-check-circle me-1"></i> Aprobar y Publicar
+                                    </button>
+                                </div>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin.descartar_incidente', id=inc.id) }}" class="mt-2">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+                                    <i class="bi bi-x-circle me-1"></i> Descartar
+                                </button>
+                            </form>
+                            {% elif inc.estado_moderacion == 'Aprobado' and inc.reporte_id %}
+                            <div class="text-lg-end">
+                                <a href="{{ url_for('admin.detalle_reporte', id=inc.reporte_id) }}" class="btn btn-outline-navy btn-sm">
+                                    <i class="bi bi-eye me-1"></i> Ver Reporte {{ inc.reporte_folio }}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-rss display-4 d-block mb-3 opacity-50"></i>
+                <p class="mb-2">No hay incidentes en estado <strong>{{ estado_actual }}</strong>.</p>
+                <p class="small mb-0">Presiona <strong>"Sincronizar Fuentes Ahora"</strong> para consultar los feeds RSS configurados.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Gestión de Fuentes RSS -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold text-navy">
+                <i class="bi bi-gear-fill me-2"></i>Fuentes RSS Configuradas
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.agregar_fuente') }}" class="row g-2 mb-4">
+                <div class="col-md-4">
+                    <input type="text" name="nombre" class="form-control" placeholder="Nombre de la fuente (ej. Noticias Tampico)" required>
+                </div>
+                <div class="col-md-6">
+                    <input type="url" name="url" class="form-control" placeholder="https://ejemplo.com/feed.xml" required>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-navy">
+                        <i class="bi bi-plus-lg me-1"></i> Agregar RSS
+                    </button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fuente</th>
+                            <th>URL</th>
+                            <th>Última Sincronización</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in fuentes %}
+                        <tr>
+                            <td class="fw-semibold">{{ f.nombre }}</td>
+                            <td class="small text-muted text-truncate" style="max-width: 280px;" title="{{ f.url }}">{{ f.url }}</td>
+                            <td class="small text-muted">{{ f.ultima_sincronizacion or 'Nunca' }}</td>
+                            <td>
+                                {% if f.activa %}
+                                    <span class="badge bg-success">Activa</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Pausada</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <form method="POST" action="{{ url_for('admin.toggle_fuente', id=f.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-navy">
+                                            {{ 'Pausar' if f.activa else 'Activar' }}
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.eliminar_fuente', id=f.id) }}" onsubmit="return confirm('¿Eliminar esta fuente?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -20,7 +20,7 @@ class Report:
         return f"RC-{year}-{total:04d}"
 
     @staticmethod
-    def create(usuario_id, categoria_id, titulo, descripcion, direccion, latitud=None, longitud=None, foto=None, prioridad="Media"):
+    def create(usuario_id, categoria_id, titulo, descripcion, direccion, latitud=None, longitud=None, foto=None, prioridad="Media", fuente_origen="Plataforma"):
         """Inserta un nuevo reporte en la base de datos y genera su registro inicial en el historial."""
         folio = Report.generate_folio()
         conn = get_db_connection()
@@ -29,14 +29,14 @@ class Report:
             cursor.execute("""
                 INSERT INTO reportes (
                     folio, usuario_id, categoria_id, titulo, descripcion,
-                    foto, direccion, latitud, longitud, estado, prioridad
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente', ?)
+                    foto, direccion, latitud, longitud, estado, prioridad, fuente_origen
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente', ?, ?)
             """, (
                 folio, usuario_id, categoria_id, titulo.strip(),
                 descripcion.strip(), foto, direccion.strip(),
                 float(latitud) if latitud else None,
                 float(longitud) if longitud else None,
-                prioridad
+                prioridad, fuente_origen
             ))
             report_id = cursor.lastrowid
 

@@ -44,7 +44,8 @@ ReporteCiudadano/
 │   ├── user.py                 # Gestión de usuarios, autenticación y contraseñas
 │   ├── category.py             # Gestión de categorías de incidencias
 │   ├── report.py               # Gestión de reportes, folios, votos y estadísticas
-│   └── notification.py         # Centro de notificaciones y avisos automáticos
+│   ├── notification.py         # Centro de notificaciones y avisos automáticos
+│   └── external_source.py      # Recopilación RSS, clasificación automática y moderación
 ├── routes/
 │   ├── __init__.py             # Decoradores de autenticación (@login_required, @admin_required)
 │   ├── auth.py                 # Rutas de login, registro y logout
@@ -70,6 +71,7 @@ ReporteCiudadano/
 │   │   ├── reportes.html       # Gestión con ordenamiento por votos y descarga CSV
 │   │   ├── detalle_reporte.html# Subida de evidencia de solución y bitácora
 │   │   ├── ficha_imprimible.html# Ficha oficial con código QR y firmas de entrega
+│   │   ├── fuentes.html        # Bandeja de moderación de fuentes externas RSS
 │   │   ├── categorias.html     # Alta, edición y activación de categorías
 │   │   └── usuarios.html       # Control de roles y estado de cuentas
 │   └── errors/
@@ -95,15 +97,19 @@ ReporteCiudadano/
 
 ## 🚀 Instalación y Puesta en Marcha
 
-### 1. Clonar o abrir el directorio del proyecto
-Abre una terminal en la carpeta `ReporteCiudadano`:
+### 1. Clonar el repositorio e ingresar al directorio
+Abre una terminal y ejecuta:
 
 ```bash
-cd "C:\Users\Luis Fernando Salas\Desktop\Topicos\ReporteCiudadano"
+git clone https://github.com/joshua181706-prog/ReporteCiudadano.git
+cd ReporteCiudadano
 ```
 
-> **Recomendación para Visual Studio Code / Antigravity:**
-> Establece esta carpeta como tu espacio de trabajo activo abriendo la carpeta `ReporteCiudadano`.
+> **Opcional (Entorno virtual):**
+> ```bash
+> py -m venv .venv
+> .venv\Scripts\activate
+> ```
 
 ### 2. Instalar dependencias
 Asegúrate de contar con Python 3.10 o superior y ejecuta:
@@ -213,6 +219,7 @@ La aplicación está construida con tecnología **Progressive Web App (PWA)**, l
 - **Atención Técnica:** Modificación del estado del reporte y registro de observaciones/dictámenes públicos para los vecinos.
 - **Administrador de Categorías:** Alta de nuevas tipologías, modificación de iconos y activación/desactivación.
 - **Administrador de Usuarios:** Visualización de ciudadanos, conteo de reportes aportados, alternancia de rol (Ciudadano/Admin) y suspensión de cuentas.
+- **Fuentes Externas (RSS / Noticias):** Sincronización de feeds RSS locales, detección automática de categoría y municipio de Tamaulipas mediante palabras clave, y bandeja de moderación para aprobar o descartar incidentes antes de publicarlos en el mapa.
 
 ### 6. Mapa Interactivo Comunitario
 - Integración completa con **Leaflet** y teselas de **OpenStreetMap**.
@@ -238,6 +245,24 @@ Se validan automáticamente:
 5. Restricción de seguridad de usuarios no autorizados al área de administración.
 6. Acceso del administrador a métricas y gráficas.
 7. Ciclo de vida completo de un reporte (Creación por ciudadano -> Revisión admin -> Cambio a "En proceso" -> Cambio a "Resuelto" con respuesta técnica).
+
+---
+
+## 🤖 Uso de Inteligencia Artificial
+
+Durante el desarrollo de este proyecto se utilizó asistencia de Inteligencia Artificial como herramienta de apoyo técnico, manteniendo en todo momento la supervisión, validación y pruebas por parte del autor:
+
+| Herramienta | Propósito de uso |
+| :--- | :--- |
+| **Antigravity (Google DeepMind / Gemini)** | Apoyo en el diseño de la arquitectura modular en Flask, generación y refactorización de plantillas HTML/Bootstrap 5 y scripts de Leaflet/Chart.js, implementación del módulo de fuentes externas RSS, redacción de pruebas automatizadas (`unittest`), estructuración del `README.md` y maquetación del informe final. |
+
+> Todo el código generado o asistido por IA fue revisado, adaptado al contexto local (Tamaulipas), integrado manualmente y verificado mediante la suite de pruebas (`py test_app.py`) y ejecución en vivo.
+
+---
+
+## 🔗 Repositorio
+
+- **GitHub:** [https://github.com/joshua181706-prog/ReporteCiudadano](https://github.com/joshua181706-prog/ReporteCiudadano)
 
 ---
 

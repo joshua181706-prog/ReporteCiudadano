@@ -113,6 +113,41 @@ def init_db():
     );
     """)
 
+    # Tabla Fuentes Externas (RSS / Noticias locales)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS fuentes_externas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        tipo TEXT NOT NULL DEFAULT 'RSS',
+        url TEXT NOT NULL UNIQUE,
+        activa INTEGER NOT NULL DEFAULT 1,
+        ultima_sincronizacion TIMESTAMP,
+        fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
+    # Tabla Incidentes Externos (Bandeja de moderación antes de publicar en mapa)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS incidentes_externos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        fuente_id INTEGER,
+        titulo TEXT NOT NULL,
+        descripcion TEXT,
+        url_origen TEXT NOT NULL UNIQUE,
+        fecha_publicacion TEXT,
+        categoria_sugerida_id INTEGER,
+        municipio_detectado TEXT,
+        latitud_sugerida REAL,
+        longitud_sugerida REAL,
+        estado_moderacion TEXT NOT NULL DEFAULT 'Pendiente',
+        reporte_id INTEGER,
+        fecha_captura TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (fuente_id) REFERENCES fuentes_externas (id) ON DELETE SET NULL,
+        FOREIGN KEY (categoria_sugerida_id) REFERENCES categorias (id) ON DELETE SET NULL,
+        FOREIGN KEY (reporte_id) REFERENCES reportes (id) ON DELETE SET NULL
+    );
+    """)
+
     # Migración segura para bases de datos existentes
     cursor.execute("PRAGMA table_info(reportes)")
     columnas_reportes = [col[1] for col in cursor.fetchall()]
@@ -120,6 +155,8 @@ def init_db():
         cursor.execute("ALTER TABLE reportes ADD COLUMN foto_resolucion TEXT")
     if "prioridad" not in columnas_reportes:
         cursor.execute("ALTER TABLE reportes ADD COLUMN prioridad TEXT NOT NULL DEFAULT 'Media'")
+    if "fuente_origen" not in columnas_reportes:
+        cursor.execute("ALTER TABLE reportes ADD COLUMN fuente_origen TEXT DEFAULT 'Plataforma'")
 
     conn.commit()
     conn.close()
@@ -176,7 +213,7 @@ def seed_data():
             INSERT INTO usuarios (nombre, email, password_hash, telefono, colonia, rol)
             VALUES (?, ?, ?, ?, ?, ?)
         """, (
-            "Joshua Fernando Salas",
+            "Ciudadano Demo",
             ciudadano_email,
             generate_password_hash("Ciudadano123!"),
             "833-214-5500",
@@ -349,6 +386,32 @@ def seed_data():
             INSERT INTO notificaciones (usuario_id, reporte_id, titulo, mensaje, leida)
             VALUES (?, NULL, 'Bienvenido a Reporte Ciudadano', 'Tu cuenta ciudadana está activa. Puedes reportar incidencias urbanas y consultar el mapa en tiempo real.', 0)
         """, (ciudadano_id,))
+
+    # 7. Sembrado de fuentes externas RSS por defecto (Tamaulipas)
+    cursor.execute("SELECT COUNT(*) as count FROM fuentes_externas")
+    if cursor.fetchone()["count"] == 0:
+        fuentes_iniciales = [
+            (
+                "Google News - Baches y Socavones (Tamaulipas)",
+                "RSS",
+                "https://news.google.com/rss/search?q=(bache+OR+socavon+OR+pavimento)+(Tamaulipas+OR+Tampico+OR+Madero+OR+Altamira+OR+Victoria+OR+Reynosa)&hl=es-419&gl=MX&ceid=MX:es-419"
+            ),
+            (
+                "Google News - Fugas de Agua y Alumbrado (Tamaulipas)",
+                "RSS",
+                "https://news.google.com/rss/search?q=(%22fuga+de+agua%22+OR+%22alumbrado+publico%22+OR+basura)+(Tamaulipas+OR+Tampico+OR+Reynosa+OR+Matamoros)&hl=es-419&gl=MX&ceid=MX:es-419"
+            ),
+            (
+                "Google News - Semáforos y Parques (Tamaulipas)",
+                "RSS",
+                "https://news.google.com/rss/search?q=(semaforo+OR+%22parque+publico%22+OR+senalizacion)+(Tamaulipas+OR+Tampico+OR+%22Nuevo+Laredo%22)&hl=es-419&gl=MX&ceid=MX:es-419"
+            )
+        ]
+        for nombre, tipo, url in fuentes_iniciales:
+            cursor.execute("""
+                INSERT OR IGNORE INTO fuentes_externas (nombre, tipo, url, activa)
+                VALUES (?, ?, ?, 1)
+            """, (nombre, tipo, url))
 
     conn.commit()
     conn.close()

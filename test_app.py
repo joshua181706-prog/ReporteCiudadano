@@ -4,7 +4,7 @@ import io
 import json
 from app import create_app
 from database import init_db, get_db_connection
-from models import User, Category, Report
+from models import User, Category, Report, ExternalSource
 
 TINY_PNG = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7V\x01w\x00\x00\x00\x00IEND\xaeB`\x82'
 
@@ -279,6 +279,82 @@ class ReporteCiudadanoTestCase(unittest.TestCase):
         self.assertEqual(res_mark.status_code, 200)
         data = json.loads(res_mark.data)
         self.assertTrue(data["success"])
+
+    def test_14_external_rss_collector_and_moderation(self):
+        """Verifica el parseo RSS, clasificación automática y flujo de moderación en Admin."""
+        sample_rss = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+            <channel>
+                <title>Noticias Tamaulipas</title>
+                <item>
+                    <title>Enorme bache en avenida principal de Tampico afecta circulacion</title>
+                    <link>https://ejemplo.local/noticias/bache-tampico-test-1</link>
+                    <description>Vecinos reportan hundimiento y baches peligrosos en Tampico.</description>
+                    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+                </item>
+                <item>
+                    <title>Fuga de agua potable en colonia centro de Reynosa</title>
+                    <link>https://ejemplo.local/noticias/fuga-reynosa-test-2</link>
+                    <description>Reportan fuga de agua en tuberia principal.</description>
+                    <pubDate>Mon, 30 Nov 2026 13:00:00 GMT</pubDate>
+                </item>
+            </channel>
+        </rss>"""
+
+        # 1. Verificar parseo y clasificación
+        items = ExternalSource.parse_rss_xml(sample_rss)
+        self.assertEqual(len(items), 2)
+        municipio, lat, lng = ExternalSource.detect_municipality(items[0]["titulo"])
+        self.assertEqual(municipio, "Tampico")
+        self.assertIsNotNone(lat)
+
+        # 2. Sincronizar usando un fetcher simulado sobre la primera fuente
+        sources = ExternalSource.get_all_sources()
+        self.assertGreater(len(sources), 0)
+
+        try:
+            nuevos = ExternalSource.sync_source(sources[0], fetcher=lambda url: sample_rss)
+            self.assertEqual(nuevos, 2)
+
+            # 3. Login como admin y acceder a la bandeja /admin/fuentes
+            self.client.post("/login", data={
+                "email": "admin@reporteciudadano.gob.mx",
+                "password": "AdminPassword123!"
+            }, follow_redirects=True)
+
+            res_fuentes = self.client.get("/admin/fuentes")
+            self.assertEqual(res_fuentes.status_code, 200)
+            html_fuentes = res_fuentes.data.decode("utf-8")
+            self.assertIn("Enorme bache en avenida principal de Tampico", html_fuentes)
+
+            # 4. Obtener los IDs insertados y probar aprobar uno y descartar el otro
+            pendientes = ExternalSource.get_incidents(estado_moderacion="Pendiente")
+            inc_bache = next(i for i in pendientes if i["url_origen"] == "https://ejemplo.local/noticias/bache-tampico-test-1")
+            inc_fuga = next(i for i in pendientes if i["url_origen"] == "https://ejemplo.local/noticias/fuga-reynosa-test-2")
+
+            res_aprobar = self.client.post(f"/admin/fuentes/incidentes/{inc_bache['id']}/aprobar", data={
+                "categoria_id": inc_bache["categoria_sugerida_id"],
+                "direccion": "Av. Hidalgo, Tampico",
+                "prioridad": "Alta"
+            }, follow_redirects=True)
+            self.assertEqual(res_aprobar.status_code, 200)
+            self.assertIn("Incidente aprobado y publicado en el mapa", res_aprobar.data.decode("utf-8"))
+
+            res_descartar = self.client.post(f"/admin/fuentes/incidentes/{inc_fuga['id']}/descartar", follow_redirects=True)
+            self.assertEqual(res_descartar.status_code, 200)
+            self.assertIn("Incidente descartado", res_descartar.data.decode("utf-8"))
+        finally:
+            # Limpiar registros de prueba para no contaminar la BD
+            conn = get_db_connection()
+            row = conn.execute(
+                "SELECT reporte_id FROM incidentes_externos WHERE url_origen = ?",
+                ("https://ejemplo.local/noticias/bache-tampico-test-1",)
+            ).fetchone()
+            if row and row["reporte_id"]:
+                conn.execute("DELETE FROM reportes WHERE id = ?", (row["reporte_id"],))
+            conn.execute("DELETE FROM incidentes_externos WHERE url_origen LIKE 'https://ejemplo.local/%'")
+            conn.commit()
+            conn.close()
 
 if __name__ == "__main__":
     unittest.main()

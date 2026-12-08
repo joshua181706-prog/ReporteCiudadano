@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, Response, current_app, session
-from models import Report, Category, User
+from models import Report, Category, User, ExternalSource
 from . import admin_required
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -276,3 +276,101 @@ def cambiar_rol_usuario(id):
 def api_estadisticas():
     stats = Report.get_statistics()
     return jsonify(stats)
+
+@admin_bp.route("/fuentes")
+@admin_required
+def fuentes():
+    """Bandeja de moderación de incidentes recopilados desde fuentes externas (RSS/Noticias)."""
+    estado = request.args.get("estado", "Pendiente")
+    if estado == "Todos":
+        estado_filtro = None
+    else:
+        estado_filtro = estado
+
+    incidentes = ExternalSource.get_incidents(estado_moderacion=estado_filtro)
+    fuentes_lista = ExternalSource.get_all_sources(include_inactive=True)
+    conteos = ExternalSource.get_moderation_counts()
+    categorias = Category.get_all(include_inactive=False)
+
+    return render_template(
+        "admin/fuentes.html",
+        incidentes=incidentes,
+        fuentes=fuentes_lista,
+        conteos=conteos,
+        categorias=categorias,
+        estado_actual=estado
+    )
+
+@admin_bp.route("/fuentes/sincronizar", methods=["POST"])
+@admin_required
+def sincronizar_fuentes():
+    """Ejecuta la recopilación de noticias e incidentes desde las fuentes RSS activas."""
+    res = ExternalSource.sync_all_active()
+    if res["errores"]:
+        flash(
+            f"Sincronización completada con {res['total_nuevos']} incidentes nuevos, pero hubo errores en {len(res['errores'])} fuente(s): {res['errores'][0]}",
+            "warning"
+        )
+    else:
+        flash(
+            f"Sincronización exitosa: {res['fuentes_procesadas']} fuente(s) revisadas y {res['total_nuevos']} incidente(s) nuevo(s) capturado(s).",
+            "success"
+        )
+    return redirect(url_for("admin.fuentes"))
+
+@admin_bp.route("/fuentes/agregar", methods=["POST"])
+@admin_required
+def agregar_fuente():
+    nombre = request.form.get("nombre", "")
+    url = request.form.get("url", "")
+    res = ExternalSource.add_source(nombre, url)
+    if res["success"]:
+        flash("Fuente RSS agregada correctamente.", "success")
+    else:
+        flash(f"No se pudo agregar la fuente: {res['error']}", "danger")
+    return redirect(url_for("admin.fuentes"))
+
+@admin_bp.route("/fuentes/<int:id>/toggle", methods=["POST"])
+@admin_required
+def toggle_fuente(id):
+    ExternalSource.toggle_source(id)
+    flash("Estado de la fuente actualizado.", "info")
+    return redirect(url_for("admin.fuentes"))
+
+@admin_bp.route("/fuentes/<int:id>/eliminar", methods=["POST"])
+@admin_required
+def eliminar_fuente(id):
+    ExternalSource.delete_source(id)
+    flash("Fuente eliminada.", "info")
+    return redirect(url_for("admin.fuentes"))
+
+@admin_bp.route("/fuentes/incidentes/<int:id>/aprobar", methods=["POST"])
+@admin_required
+def aprobar_incidente(id):
+    categoria_id = request.form.get("categoria_id", type=int)
+    direccion = request.form.get("direccion", "").strip()
+    prioridad = request.form.get("prioridad", "Media")
+    latitud = request.form.get("latitud")
+    longitud = request.form.get("longitud")
+
+    res = ExternalSource.approve_incident(
+        incident_id=id,
+        admin_user_id=session.get("user_id"),
+        categoria_id=categoria_id,
+        direccion=direccion,
+        latitud=latitud,
+        longitud=longitud,
+        prioridad=prioridad
+    )
+    if res["success"]:
+        flash(f"Incidente aprobado y publicado en el mapa con el folio {res['folio']}.", "success")
+    else:
+        flash(res["error"], "danger")
+    return redirect(url_for("admin.fuentes"))
+
+@admin_bp.route("/fuentes/incidentes/<int:id>/descartar", methods=["POST"])
+@admin_required
+def descartar_incidente(id):
+    ExternalSource.discard_incident(id)
+    flash("Incidente descartado de la bandeja.", "info")
+    return redirect(url_for("admin.fuentes"))
